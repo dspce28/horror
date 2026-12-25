@@ -497,6 +497,12 @@ export const en = {
   ns_end_q_run: 'If your office lights come on by themselves tonight… say hello.',
   ns_end_q_turn: 'Two people died in that fire. So who is the third?',
   ns_other_go: 'Send them home instead', ns_other_hello: 'Say hello instead', ns_replay: 'Replay episode three',
+  // ---------- episode menu ----------
+  ep_pick: 'Choose a story', ep_menu: 'All stories', ep_new: 'New', ep_close: 'Close', ep_again: 'You are here. Tap to start it again.',
+  ep_tag1: 'Part one', ep_title1: 'The Last Passenger', ep_about1: 'A dead bike. The last bus of the night. Never sit at the back.',
+  ep_tag2: 'Part two', ep_title2: 'The Circle', ep_about2: 'The bus is gone. She is still calling. Best after part one.',
+  ep_tag3: 'Episode three', ep_title3: 'Night Shift', ep_about3: 'An office where the lights only come on when something moves. A new story.',
+  ep_w2: 'Some shifts never end.', ep_w4: 'Before you begin, tell us who is working late tonight.',
 } as const;
 
 export type Key = keyof typeof en;

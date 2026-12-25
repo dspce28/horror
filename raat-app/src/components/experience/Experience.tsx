@@ -13,6 +13,7 @@ import FourthWall from './FourthWall';
 import Overlays from '@/components/fx/Overlays';
 import AtmosphereCanvas from '@/components/fx/AtmosphereCanvas';
 import Hud from '@/components/ui/Hud';
+import EpisodeMenu from '@/components/ui/EpisodeMenu';
 import StoryText from '@/components/ui/StoryText';
 import PhoneNotification from '@/components/ui/PhoneNotification';
 import EndScreen from '@/components/ui/EndScreen';
@@ -93,6 +94,7 @@ export default function Experience() {
       )}
       <Overlays />
       <Hud />
+      {entered && <EpisodeMenu />}
       {game === 'hunt' && <GhostDetectionGame />}
       {game === 'cabin' && <DriverSecretGame />}
       {game === 'photo' && <PhotographPuzzle />}

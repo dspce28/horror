@@ -36,6 +36,8 @@ export interface State {
   declines: number;
   /** which part of the story is playing */
   part: 1 | 2 | 3 | 4;
+  /** the list of stories is open */
+  menu: boolean;
   /** Part 2: her two calls (the walk-away call, the petrol-pump call) */
   p2call: 'IDLE' | 'RING' | 'TALK' | 'ENDED';
   p2callN: 0 | 1 | 2 | 3 | 4;
@@ -53,7 +55,7 @@ const initial: State = {
   sceneIndex: 0, cueKey: '', game: null, results: {}, callAccepted: null, callOpen: false, finished: false,
   batt: null, notice: null,
   sessionStart: null, tz: 'UTC', hour12: true, call: 'IDLE', declines: 0,
-  part: 1, p2call: 'IDLE', p2callN: 0, p2done: false,
+  part: 1, menu: false, p2call: 'IDLE', p2callN: 0, p2done: false,
   calls: 0, p3choice: 'none', p3done: '',
 };
 

@@ -1,12 +1,11 @@
 'use client';
 import { useState } from 'react';
-import { MessageCircle, RotateCcw, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
+import { LayoutGrid, MessageCircle, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
 import { LANGS } from '@/data/translations';
-import { SCENES } from '@/data/stories/last-passenger';
-import { live, store, useStore } from '@/lib/store';
+import { SCENES, firstOf, partOf } from '@/data/stories/last-passenger';
+import { store, useStore } from '@/lib/store';
 import { useT } from '@/hooks/useT';
 import { audio } from '@/lib/audio/engine';
-import { replayStory } from '@/lib/replay';
 import { replay as replayLine } from '@/lib/audio/voice';
 
 /** Minimal chrome: logo, language, sound, volume, restart, and a quiet progress rail. */
@@ -20,7 +19,7 @@ export default function Hud() {
   const [vol, setVol] = useState(false);
 
   const toggle = () => { audio.init(); const m = !muted; audio.setMuted(m); store.set({ muted: m }); };
-  const restart = () => replayStory();
+  const part = useStore((s) => s.part);
   const [voiceVol, setVoiceVol] = useState(1), [moodVol, setMoodVol] = useState(1);
   const slider = (label: string, v: number, set: (x: number) => void) => (
     <label className="flex items-center justify-between gap-3 text-[11px] uppercase tracking-[.18em] text-ash">
@@ -58,19 +57,20 @@ export default function Hud() {
             <button type="button" onClick={() => replayLine()} aria-label={t('a_replay_line')} className="hud-btn"><MessageCircle size={15} /></button>
           )}
           {entered && (
-            <button type="button" onClick={restart} aria-label={t('a_restart')} className="hud-btn"><RotateCcw size={15} /></button>
+            <button type="button" onClick={() => store.set({ menu: true })} aria-haspopup="dialog" aria-label={t('ep_menu')} className="hud-btn"><LayoutGrid size={15} /></button>
           )}
         </div>
       </header>
       {entered && (
         <nav className="fixed right-3 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-2 sm:flex" aria-label={t('a_progress')}>
-          {SCENES.map((s, i) => (
+          {/* only the story that is playing */}
+          {SCENES.map((s, i) => partOf(s) === part && (
             <span key={s.id} title={t(s.label)} aria-current={i === scene ? 'step' : undefined}
               className={`block w-[3px] rounded-full transition-all duration-500 ${i === scene ? 'h-6 bg-blood' : i < scene ? 'h-2 bg-ash/50' : 'h-2 bg-ash/15'}`} />
           ))}
         </nav>
       )}
-      {entered && scene === 0 && (
+      {entered && scene === firstOf(part) && (
         <div className="scroll-hint fixed bottom-6 left-1/2 z-20 -translate-x-1/2 text-[11px] uppercase tracking-[.4em] text-ash/60">{t('scroll')}</div>
       )}
     </>

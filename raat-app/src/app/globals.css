@@ -332,3 +332,15 @@ body { margin: 0; font-family: var(--font-body), Inter, system-ui, sans-serif; o
 .ns-dark { position: fixed; inset: 0; z-index: 14; background: #000; visibility: hidden; pointer-events: none; }
 @media (max-width: 760px) { .ns-chat { top: 76px; right: 16px; } }
 @media (prefers-reduced-motion: reduce) { .ns-chat, .ns-chat > p, .ns-chat header img, .ns-chat .dots i { animation: none; } }
+
+/* ---------- episode menu ---------- */
+.ep-gate { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 1.35rem; padding: 4.5rem 1rem 1.5rem; overflow-y: auto; }
+.ep-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: min(100%, 900px); }
+.ep-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 6px; border: 1px solid rgba(182,169,154,.16); background: #0c0b0d; text-align: left; cursor: pointer; transition: border-color .3s, box-shadow .3s; }
+.ep-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; filter: brightness(.6) saturate(.8); transition: filter .4s; } .ep-card:hover img, .ep-card.on img { filter: brightness(1.05); }
+.ep-card:hover { border-color: rgba(182,169,154,.45); } .ep-card.on { border-color: #a3222b; box-shadow: 0 0 0 1px #a3222b, 0 0 34px rgba(114,25,31,.35); } .ep-card:focus-visible { outline: 2px solid #d4c8b5; outline-offset: 3px; }
+.ep-text { display: flex; flex-direction: column; gap: 3px; padding: 11px 14px 14px; } .ep-text b { font-family: var(--font-display), var(--font-deva-serif), var(--font-guj-serif), serif; font-size: 1.35rem; font-weight: 500; line-height: 1.25; color: #e6ddd0; }
+.ep-tag { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #b6a99a; } .ep-tag i { padding: 1px 8px; border-radius: 99px; background: #8f1d26; color: #fff; font-style: normal; font-size: 11px; } .ep-about { font-size: 13.5px; line-height: 1.45; color: #b6a99a; }
+.ep-menu { position: fixed; inset: 0; z-index: 48; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 1.6rem; padding: 4rem 1rem 2rem; overflow-y: auto; background: rgba(4,4,5,.95); animation: lineIn .3s ease both; } .ep-menu h2 { font-family: var(--font-display), var(--font-deva-serif), var(--font-guj-serif), serif; font-size: 2rem; color: #e6ddd0; } .ep-close { position: fixed; top: 14px; right: 16px; }
+@media (max-width: 760px) { .ep-gate { gap: .95rem; } .ep-list { grid-template-columns: 1fr; gap: 9px; } .ep-card { flex-direction: row; align-items: stretch; min-height: 96px; } .ep-card img { width: 34%; aspect-ratio: auto; flex: none; } .ep-text { padding: 9px 12px; gap: 1px; justify-content: center; } .ep-text b { font-size: 1.15rem; } .ep-about { font-size: 13px; line-height: 1.35; } }
+@media (prefers-reduced-motion: reduce) { .ep-menu { animation: none; } }

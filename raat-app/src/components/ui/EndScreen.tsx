@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ExternalLink, Film, Music2, RotateCcw, SkipForward } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Film, LayoutGrid, Music2, RotateCcw, SkipForward } from 'lucide-react';
 import { useT } from '@/hooks/useT';
 import { events, store, useStore } from '@/lib/store';
 import { audio } from '@/lib/audio/engine';
@@ -47,7 +47,7 @@ export default function EndScreen() {
             {p2 || p3
               ? <button type="button" className="end-opt" onClick={() => (p3 ? startPart(night ? 3 : 4) : startPart2())}><RotateCcw size={16} aria-hidden />{t(p3 ? (night ? 'ns_replay' : 'p3_replay') : 'p2_replay')}</button>
               : <button type="button" className="end-opt" onClick={() => replayStory()}><RotateCcw size={16} aria-hidden />{t('end_replay')}</button>}
-            {(p2 || p3) && <button type="button" className="end-opt sm:col-span-2" onClick={() => replayStory()}><RotateCcw size={16} aria-hidden />{t('p2_start_over')}</button>}
+            <button type="button" className="end-opt sm:col-span-2" onClick={() => store.set({ menu: true })}><LayoutGrid size={16} aria-hidden />{t('ep_menu')}</button>
           </div>
         </div>
       )}

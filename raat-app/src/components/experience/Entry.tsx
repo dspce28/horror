@@ -8,6 +8,9 @@ import { audio } from '@/lib/audio/engine';
 import { batteryLevel } from '@/lib/visitor';
 import { beginSession, storyTime } from '@/lib/session';
 import { LANGS } from '@/data/translations';
+import { episodeFromUrl, episodeToUrl, type EpisodeId } from '@/data/episodes';
+import { openEpisode } from '@/lib/replay';
+import { EpisodeCards } from '@/components/ui/EpisodeMenu';
 import AtmosphereCanvas from '@/components/fx/AtmosphereCanvas';
 
 type Phase = 'gate' | 'dark' | 'phone';
@@ -30,6 +33,11 @@ export default function Entry() {
   const [clock, setClock] = useState('');
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
+  // what the visitor picked (or the link they followed); until then, the story they were last in
+  const [picked, setEpisode] = useState<EpisodeId | null>(null);
+  const saved = useStore((s) => s.part);
+  const episode: EpisodeId = picked ?? (saved === 4 ? 1 : saved);
+  const office = episode === 3; // Night Shift has nothing to do with the bus, so neither does its opening
   const chosen = useRef(false);
   const started = useRef(false);
 
@@ -43,12 +51,17 @@ export default function Entry() {
     return () => window.clearTimeout(id);
   }, []);
 
+  useEffect(() => setEpisode(episodeFromUrl()), []);
+  const pick = (id: EpisodeId) => { setEpisode(id); episodeToUrl(id); };
+
   // the lock screen shows the story clock: the moment the visitor pressed Begin
-  useEffect(() => { if (phase !== 'gate') setClock(storyTime('start', lang)); }, [lang, phase]);
+  useEffect(() => { if (phase !== 'gate') setClock(office ? '01:32' : storyTime('start', lang)); }, [lang, phase, office]);
 
   // first tap: sound becomes possible, the dark sequence begins
   const begin = (noScares: boolean) => {
     if (phase !== 'gate') return;
+    // a different story from the one this visitor was last in starts clean
+    if (episode !== 1 || store.get().part !== 1) openEpisode(episode);
     beginSession(); // the visitor's real local time, captured once; every scene reads it from the session
     store.set({ safe: noScares });
     audio.safe = noScares;
@@ -65,7 +78,7 @@ export default function Entry() {
     at(4300 + (noScares ? 900 : 260), () => setBeat(2));
     at(6600, () => { setBeat(3); audio.whisper(.6, .5); }); // eyes
     at(6600 + (noScares ? 500 : 120), () => setBeat(4));
-    at(8200, () => audio.horn(.6));                         // a bus, far away
+    at(8200, () => (office ? audio.typing(.6, .5) : audio.horn(.6))); // a bus, far away; or someone at a keyboard
     at(10100, () => { audio.vibrate(3); setBeat(5); try { if (!noScares && navigator.vibrate) navigator.vibrate([400, 250, 400]); } catch { /* unsupported */ } });
     at(11400, () => setBeat(6));                            // the line
     at(14200, () => { setBeat(7); setPhase('phone'); });
@@ -94,27 +107,29 @@ export default function Entry() {
       {phase !== 'gate' && <AtmosphereCanvas red={false} density={.5} />}
 
       {phase === 'gate' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-6">
+        <div className="ep-gate">
+          <p aria-hidden className="font-display text-4xl tracking-[.4em] text-bone sm:text-5xl" style={{ textIndent: '.4em' }}>RAAT</p>
           <div className="flex gap-1" role="group" aria-label={t('a_lang')}>
             {LANGS.map((l) => <button key={l.id} type="button" lang={l.id} onClick={() => store.set({ lang: l.id })} aria-pressed={lang === l.id} className={`chip ${lang === l.id ? 'chip-on' : ''}`}>{l.label}</button>)}
           </div>
           <p className="flex items-center gap-2 text-xs tracking-[.2em] text-ash/70"><Headphones size={14} aria-hidden /> {t('headphones')}</p>
+          <EpisodeCards pick value={episode} onPick={pick} />
           <button type="button" disabled={loaded < 1} onClick={() => begin(false)} className="enter-btn disabled:opacity-40">{loaded < 1 ? `${t('loading')} ${Math.round(loaded * 100)}%` : t('gate_begin')}</button>
           <button type="button" disabled={loaded < 1} onClick={() => begin(true)} className="text-xs text-ash/60 underline-offset-4 hover:text-bone hover:underline disabled:opacity-40">{t('safe')}</button>
         </div>
       )}
 
       {/* the figure and the eyes: real photographs, shown for a heartbeat */}
-      {phase === 'dark' && beat === 1 && <img src="/raat/cutouts/her-look.webp" alt="" aria-hidden className={`op-figure ${safe ? 'soft' : ''}`} />}
-      {phase === 'dark' && beat === 3 && <div aria-hidden className={`op-eyes ${safe ? 'soft' : ''}`} style={{ backgroundImage: 'url(/raat/scenes/her-face.webp)' }} />}
+      {phase === 'dark' && beat === 1 && <img src={office ? '/assets/part3/p3-other-figure.webp' : '/raat/cutouts/her-look.webp'} alt="" aria-hidden className={`op-figure ${safe ? 'soft' : ''}`} />}
+      {phase === 'dark' && beat === 3 && !office && <div aria-hidden className={`op-eyes ${safe ? 'soft' : ''}`} style={{ backgroundImage: 'url(/raat/scenes/her-face.webp)' }} />}
 
       {(phase === 'phone' || beat >= 5) && (
         <div className={`op-phone ${beat >= 5 ? 'in' : ''}`} role="group" aria-label={t('name_q')}>
           <p className="op-clock">{clock}</p>
           <div className={`op-note ${beat >= 6 ? 'in' : ''}`}>
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-[.2em] text-ash/70"><span className="h-2 w-2 rounded-full bg-blood" aria-hidden /> {t('sp_unknown')} <span className="ml-auto normal-case tracking-normal">{t('note_now')}</span></div>
-            <p className="mt-2 font-display text-lg leading-snug text-bone">{t('w2')}</p>
-            <p className="mt-1 text-sm text-ash">{t('w4')}</p>
+            <p className="mt-2 font-display text-lg leading-snug text-bone">{t(office ? 'ep_w2' : 'w2')}</p>
+            <p className="mt-1 text-sm text-ash">{t(office ? 'ep_w4' : 'w4')}</p>
             {phase === 'phone' && (
               <div className="mt-4 flex flex-col gap-3 text-left">
                 <input value={name} onChange={(e) => onName(e.target.value)} placeholder={t('name_ph')} maxLength={24} autoComplete="given-name" aria-label={t('name_ph')}
