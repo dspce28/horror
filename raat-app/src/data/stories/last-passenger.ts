@@ -1,8 +1,11 @@
 import type { Key } from '@/data/translations';
 
 export type SceneId = 'open' | 'highway' | 'bus' | 'board' | 'inside' | 'driver' | 'reveal' | 'leave' | 'ticket' | 'end' | 'proto'
-  | 'p2call' | 'p2cross' | 'p2her' | 'p2haveli' | 'p2banyan' | 'p2build' | 'p2house' | 'p2return' | 'p2pump';
-export type Speaker = 'nar' | 'big' | 'you' | 'driver' | 'her' | 'kokila' | 'phone';
+  | 'p2call' | 'p2cross' | 'p2her' | 'p2haveli' | 'p2banyan' | 'p2build' | 'p2house' | 'p2return' | 'p2pump'
+  | 'p3open' | 'p3pump' | 'p3ride' | 'p3well' | 'p3photo' | 'p3moon' | 'p3run' | 'p3bus' | 'p3turn'
+  | 'nsopen' | 'nsdesk' | 'nsdoor' | 'nslights' | 'nscam' | 'nslift' | 'nssix' | 'nshello' | 'nsgo';
+export type Part = 1 | 2 | 3 | 4;
+export type Speaker = 'nar' | 'big' | 'you' | 'driver' | 'her' | 'kokila' | 'phone' | 'voice';
 /** how a voiced line is delivered */
 export type Delivery = 'normal' | 'whisper' | 'close';
 export type GameId = 'hunt' | 'cabin' | 'photo';
@@ -34,7 +37,7 @@ export interface SceneDef {
   /** a mini-game offered when the visitor reaches the end of this scene */
   gameAfter?: GameId | GameId[];
   /** which part of the story the scene belongs to (default 1) */
-  part?: 1 | 2;
+  part?: Part;
 }
 
 export const SCENES: SceneDef[] = [
@@ -229,6 +232,168 @@ export const SCENES: SceneDef[] = [
     ],
     events: [{ at: .2, id: 'p2-call-2' }, { at: .62, id: 'tank-open' }, { at: .88, id: 'laugh' }, { at: .97, id: 'p2-end' }],
   },
+
+  /* ================= EPISODE 3 · NIGHT SHIFT (a story of its own) =================
+     An office where the lights only come on when something moves. They never come on for {N}.
+     {N} and Meera died in the fire on the sixth floor. Two endings: greet the new employee, or send them home. */
+  {
+    id: 'nsopen', vh: 260, label: 'sc_nsopen', part: 3,
+    cues: [{ at: .08, who: 'big', k: 'ns_o1' }, { at: .3, who: 'big', k: 'ns_o2' }, { at: .53, who: 'big', k: 'ns_o3' }],
+    events: [{ at: .02, id: 'tv-on' }, { at: .3, id: 'tube-on' }, { at: .52, id: 'riser' }, { at: .76, id: 'sting' }],
+  },
+  {
+    // the desk; a chat with the only other person online; the sensor switches the lights off on {N}
+    id: 'nsdesk', vh: 520, label: 'sc_nsdesk', part: 3,
+    cues: [
+      { at: .03, who: 'nar', k: 'ns_a1' }, { at: .43, who: 'nar', k: 'ns_a2' }, { at: .54, who: 'nar', k: 'ns_a3' },
+      { at: .68, who: 'nar', k: 'ns_a4' }, { at: .84, who: 'nar', k: 'ns_a5' },
+    ],
+    events: [{ at: .03, id: 'typing' }, { at: .12, id: 'chat-in' }, { at: .2, id: 'typing' }, { at: .27, id: 'chat-in' }, { at: .35, id: 'chat-in' }, { at: .43, id: 'lights-off' }, { at: .62, id: 'chat-in' }, { at: .68, id: 'chair-roll' }, { at: .78, id: 'p3-hush' }, { at: .84, id: 'typing' }, { at: .92, id: 'typing' }],
+  },
+  {
+    // the pattern outside the glass door; the watchman's phone
+    id: 'nsdoor', vh: 380, label: 'sc_nsdoor', part: 3,
+    cues: [{ at: .04, who: 'nar', k: 'ns_b1' }, { at: .22, who: 'nar', k: 'ns_b2' }, { at: .4, who: 'nar', k: 'ns_b3' }, { at: .58, who: 'nar', k: 'ns_b4' }, { at: .9, who: 'nar', k: 'ns_b5' }],
+    events: [{ at: .22, id: 'ritual-move' }, { at: .58, id: 'sting' }, { at: .76, id: 'ns-call' }],
+  },
+  {
+    // the corridor: the lights come on by themselves, one after another, towards {N}
+    id: 'nslights', vh: 520, label: 'sc_nslights', part: 3,
+    cues: [
+      { at: .03, who: 'nar', k: 'ns_c1' }, { at: .16, who: 'nar', k: 'ns_c2' }, { at: .3, who: 'nar', k: 'ns_c3' }, { at: .46, who: 'nar', k: 'ns_c4' },
+      { at: .75, who: 'nar', k: 'ns_c5' }, { at: .86, who: 'nar', k: 'ns_c6' }, { at: .93, who: 'voice', k: 'i_name', direct: true, voice: 'whisper', from: 'behind' },
+    ],
+    events: [...[.16, .3, .4, .46, .52, .57, .61, .65, .69, .74].map((at) => ({ at, id: 'tube-on' })), { at: .6, id: 'riser' }, { at: .8, id: 'corridor-flash' }, { at: .9, id: 'lights-off' }],
+  },
+  {
+    // the security cameras on {N}'s phone. {N} is not on any of them.
+    id: 'nscam', vh: 500, label: 'sc_nscam', part: 3,
+    cues: [
+      { at: .03, who: 'nar', k: 'ns_d1' }, { at: .14, who: 'nar', k: 'ns_d2' }, { at: .26, who: 'nar', k: 'ns_d3' }, { at: .38, who: 'nar', k: 'ns_d4' },
+      { at: .6, who: 'nar', k: 'ns_d5' }, { at: .7, who: 'nar', k: 'ns_d6' }, { at: .8, who: 'nar', k: 'ns_d7' },
+    ],
+    events: [{ at: .03, id: 'cam-switch' }, { at: .26, id: 'cam-switch' }, { at: .38, id: 'cam-switch' }, { at: .5, id: 'chat-in' }, { at: .59, id: 'cam-switch' }, { at: .6, id: 'sting' }, { at: .7, id: 'cam-switch' }, { at: .8, id: 'p3-hush' }, { at: .92, id: 'scare-grin' }],
+  },
+  {
+    // the lift goes the wrong way, to a floor the building doesn't have
+    id: 'nslift', vh: 460, label: 'sc_nslift', part: 3,
+    cues: [
+      { at: .03, who: 'nar', k: 'ns_e1' }, { at: .18, who: 'nar', k: 'ns_e2' }, { at: .32, who: 'nar', k: 'ns_e3' }, { at: .46, who: 'nar', k: 'ns_e4' },
+      { at: .64, who: 'nar', k: 'ns_e5' }, { at: .84, who: 'nar', k: 'ns_e6' },
+    ],
+    events: [{ at: .03, id: 'lift-door' }, { at: .14, id: 'lift-move' }, { at: .32, id: 'lift-move' }, { at: .46, id: 'lift-stop' }, { at: .62, id: 'lift-door' }, { at: .84, id: 'breath-far' }],
+  },
+  {
+    // the sixth floor, as the fire left it. Photographs with garlands. The last one has {N}'s name.
+    id: 'nssix', vh: 660, label: 'sc_nssix', part: 3,
+    cues: [
+      { at: .03, who: 'nar', k: 'ns_f1' }, { at: .13, who: 'nar', k: 'ns_f2' }, { at: .25, who: 'nar', k: 'ns_f3' }, { at: .38, who: 'nar', k: 'ns_f4' }, { at: .5, who: 'nar', k: 'ns_f5' },
+      { at: .62, who: 'nar', k: 'ns_f6' }, { at: .73, who: 'nar', k: 'ns_f7' }, { at: .83, who: 'nar', k: 'ns_f8' }, { at: .92, who: 'nar', k: 'ns_f9' },
+    ],
+    events: [{ at: .03, id: 'steps-stone' }, { at: .13, id: 'metal-vibe' }, { at: .25, id: 'photo-creep' }, { at: .38, id: 'photo-creep' }, { at: .5, id: 'riser' }, { at: .62, id: 'p3-hush' }, { at: .66, id: 'sting' }, { at: .83, id: 'tube-on' }, { at: .96, id: 'chat-in' }],
+  },
+  {
+    // ending one: {N} says hello. Now {N} is the one the lights come on for.
+    id: 'nshello', vh: 460, label: 'sc_nshello', part: 3,
+    cues: [{ at: .03, who: 'nar', k: 'ns_g1' }, { at: .2, who: 'nar', k: 'ns_g2' }, { at: .4, who: 'nar', k: 'ns_g3' }, { at: .54, who: 'nar', k: 'ns_g4' }, { at: .76, who: 'big', k: 'ns_g5' }, { at: .9, who: 'nar', k: 'ns_g6' }],
+    events: [{ at: .03, id: 'typing' }, { at: .2, id: 'tube-on' }, { at: .29, id: 'tube-on' }, { at: .38, id: 'tube-on' }, { at: .47, id: 'tube-on' }, { at: .48, id: 'riser' }, { at: .64, id: 'hello-scream' }, { at: .9, id: 'typing' }],
+  },
+  {
+    // ending two: {N} sends them home, and asks one question too few
+    id: 'nsgo', vh: 460, label: 'sc_nsgo', part: 3,
+    cues: [{ at: .03, who: 'nar', k: 'ns_h1' }, { at: .18, who: 'nar', k: 'ns_h2' }, { at: .34, who: 'nar', k: 'ns_h3' }, { at: .82, who: 'nar', k: 'ns_h4' }],
+    events: [{ at: .03, id: 'typing' }, { at: .18, id: 'steps-stone' }, { at: .34, id: 'lights-off' }, { at: .5, id: 'chat-in' }, { at: .6, id: 'chat-in' }, { at: .72, id: 'chat-in' }, { at: .76, id: 'p3-hush' }, { at: .84, id: 'typing' }, { at: .91, id: 'scare-grin' }, { at: .965, id: 'p3-end-bad' }],
+  },
+
+  /* ================= HIDDEN FINALE (part 4) · THE THIRD CALL =================
+     Finished but not released: nothing on the site links to it. startPart(4) in lib/replay.ts opens it.
+     The rule: if your name is called at night, never turn around on the third call.
+     The laugh at the petrol pump was not Kokila. Two endings: p3bus (kept running) and p3turn (turned around). */
+  {
+    id: 'p3open', vh: 260, label: 'sc_p3open', part: 4,
+    cues: [{ at: .08, who: 'big', k: 'p3_o1' }, { at: .3, who: 'big', k: 'p3_o2' }, { at: .52, who: 'big', k: 'p3_o3' }],
+    events: [{ at: .02, id: 'tv-on' }, { at: .3, id: 'ghungroo' }, { at: .52, id: 'riser' }, { at: .76, id: 'sting' }],
+  },
+  {
+    // the pump, a minute later. The receipt says 1999. The lights go. Two calls from the same name.
+    id: 'p3pump', vh: 420, label: 'sc_p3pump', part: 4,
+    cues: [
+      { at: .03, who: 'nar', k: 'p3_a1' }, { at: .2, who: 'nar', k: 'p3_a2' }, { at: .38, who: 'nar', k: 'p3_a3' },
+      { at: .56, who: 'nar', k: 'p3_a4' }, { at: .68, who: 'nar', k: 'p3_a5' }, { at: .9, who: 'nar', k: 'p3_a6' },
+    ],
+    events: [{ at: .55, id: 'pump-dies' }, { at: .76, id: 'p3-call-1' }],
+  },
+  {
+    // riding home. The mirror. Someone sits down behind. The first call.
+    id: 'p3ride', vh: 460, label: 'sc_p3ride', part: 4,
+    cues: [
+      { at: .03, who: 'nar', k: 'p3_b1' }, { at: .15, who: 'nar', k: 'p3_b2' }, { at: .27, who: 'nar', k: 'p3_b3' },
+      { at: .4, who: 'nar', k: 'p3_b4' }, { at: .5, who: 'voice', k: 'i_name', direct: true, voice: 'whisper', from: 'behind' },
+      { at: .58, who: 'nar', k: 'p3_b5' }, { at: .68, who: 'nar', k: 'p3_b6' }, { at: .78, who: 'nar', k: 'p3_b7' },
+    ],
+    events: [{ at: .27, id: 'horn-far' }, { at: .4, id: 'seat-dip' }, { at: .5, id: 'call-tally' }, { at: .6, id: 'ghungroo' }, { at: .68, id: 'riser' }, { at: .78, id: 'p3-hush' }, { at: .83, id: 'rider-scream' }, { at: .945, id: 'scare-grin' }],
+  },
+  {
+    // a village that isn't on any map; a well; a hand. The second call comes from inside it.
+    id: 'p3well', vh: 420, label: 'sc_p3well', part: 4,
+    cues: [
+      { at: .05, who: 'nar', k: 'p3_c1' }, { at: .2, who: 'nar', k: 'p3_c2' }, { at: .34, who: 'nar', k: 'p3_c3' },
+      { at: .48, who: 'voice', k: 'i_name', direct: true, voice: 'whisper', from: -.3 }, { at: .6, who: 'nar', k: 'p3_c4' }, { at: .8, who: 'nar', k: 'p3_c5' },
+    ],
+    events: [{ at: .03, id: 'well-drip' }, { at: .2, id: 'well-drip' }, { at: .34, id: 'ghungroo' }, { at: .48, id: 'call-tally' }, { at: .6, id: 'p3-hush' }, { at: .705, id: 'hand-slam' }, { at: .88, id: 'p2-run' }],
+  },
+  {
+    // the anniversary photograph. There were two people in it.
+    id: 'p3photo', vh: 380, label: 'sc_p3photo', part: 4,
+    cues: [
+      { at: .04, who: 'nar', k: 'p3_d1' }, { at: .18, who: 'nar', k: 'p3_d2' }, { at: .34, who: 'nar', k: 'p3_d3' },
+      { at: .5, who: 'nar', k: 'p3_d4' }, { at: .68, who: 'nar', k: 'p3_d5' }, { at: .84, who: 'nar', k: 'p3_d6' },
+    ],
+    events: [{ at: .04, id: 'hum-far' }, { at: .34, id: 'photo-creep' }, { at: .5, id: 'photo-creep' }, { at: .62, id: 'photo-creep' }, { at: .74, id: 'riser' }, { at: .93, id: 'sting' }],
+  },
+  {
+    // the road under a red moon: footprints with the heels in front; a white saree without a border; a smile
+    id: 'p3moon', vh: 500, label: 'sc_p3moon', part: 4,
+    cues: [
+      { at: .03, who: 'nar', k: 'p3_e1' }, { at: .16, who: 'nar', k: 'p3_e2' }, { at: .28, who: 'nar', k: 'p3_e3' }, { at: .4, who: 'nar', k: 'p3_e4' },
+      { at: .52, who: 'nar', k: 'p3_e5' }, { at: .66, who: 'nar', k: 'p3_e6' }, { at: .76, who: 'nar', k: 'p3_e7' }, { at: .9, who: 'voice', k: 'p3_e8', direct: true, voice: 'close', from: 0 },
+    ],
+    events: [
+      { at: .03, id: 'ghungroo' }, { at: .18, id: 'wet-steps' }, { at: .42, id: 'ghungroo' }, { at: .5, id: 'ghungroo' }, { at: .58, id: 'riser' }, { at: .66, id: 'p3-hush' },
+      { at: .84, id: 'scare-grin' }, { at: .9, id: 'laugh-low' },
+    ],
+  },
+  {
+    // run. Something is hanging in the tree. Kokila's message. The bus. The third call.
+    id: 'p3run', vh: 440, label: 'sc_p3run', part: 4,
+    cues: [
+      { at: .03, who: 'big', k: 'p2_c6' }, { at: .22, who: 'nar', k: 'p3_f1' }, { at: .44, who: 'nar', k: 'p3_f2' },
+      { at: .62, who: 'nar', k: 'p3_f3' }, { at: .78, who: 'nar', k: 'p3_f4' }, { at: .9, who: 'voice', k: 'i_name', direct: true, voice: 'whisper', from: 'behind' },
+    ],
+    events: [
+      { at: .02, id: 'p2-run' }, { at: .22, id: 'rope-creak' }, { at: .34, id: 'drop-scare' }, { at: .44, id: 'p2-run' }, { at: .54, id: 'msg-turn' }, { at: .62, id: 'horn' },
+      { at: .7, id: 'p2-run' }, { at: .78, id: 'p3-hush' }, { at: .82, id: 'ghungroo' }, { at: .9, id: 'call-tally' },
+    ],
+  },
+  {
+    // ending one: {N} did not turn around
+    id: 'p3bus', vh: 620, label: 'sc_p3bus', part: 4,
+    cues: [
+      { at: .03, who: 'nar', k: 'p3_g1' }, { at: .13, who: 'driver', k: 'p3_g2', voice: 'normal', from: .2 }, { at: .22, who: 'nar', k: 'p3_g3' }, { at: .32, who: 'her', k: 'p3_g4', direct: true, voice: 'close', from: 0 },
+      { at: .43, who: 'nar', k: 'p3_g5' }, { at: .53, who: 'nar', k: 'p3_g6' }, { at: .64, who: 'nar', k: 'p3_g7' }, { at: .74, who: 'nar', k: 'p3_g8' }, { at: .82, who: 'nar', k: 'p3_g9' }, { at: .89, who: 'nar', k: 'p3_g10' },
+      { at: .955, who: 'voice', k: 'i_name', direct: true, voice: 'whisper', from: 'behind' },
+    ],
+    events: [{ at: .02, id: 'door-open' }, { at: .22, id: 'bangles' }, { at: .4, id: 'steps-metal' }, { at: .46, id: 'door-close' }, { at: .53, id: 'sting' }, { at: .64, id: 'rider-scream' }, { at: .74, id: 'p3-hush' }, { at: .82, id: 'knock-2' }, { at: .9, id: 'sting' }, { at: .955, id: 'call-tally' }],
+  },
+  {
+    // ending two: {N} turned around
+    id: 'p3turn', vh: 400, label: 'sc_p3turn', part: 4,
+    cues: [
+      { at: .02, who: 'nar', k: 'p3_h1' }, { at: .22, who: 'voice', k: 'p3_h2', direct: true, voice: 'close', from: 0 }, { at: .4, who: 'big', k: 'p3_h3' },
+      { at: .56, who: 'nar', k: 'p3_h4' }, { at: .7, who: 'nar', k: 'p3_h5' },
+    ],
+    events: [{ at: .02, id: 'p3-hush' }, { at: .1, id: 'scare-grin' }, { at: .22, id: 'laugh-low' }, { at: .4, id: 'rope-creak' }, { at: .56, id: 'bike-sputter' }, { at: .72, id: 'vibrate' }, { at: .84, id: 'vibrate' }, { at: .95, id: 'p3-end-bad' }],
+  },
 ];
 
 /** position of a scene by name, so code never depends on scene numbers */
@@ -237,17 +402,23 @@ export const sceneIndex = (id: SceneId) => SCENES.findIndex((s) => s.id === id);
 /** the games offered at the end of a scene, in order */
 export const gamesOf = (s: SceneDef): GameId[] => (s.gameAfter ? (Array.isArray(s.gameAfter) ? s.gameAfter : [s.gameAfter]) : []);
 
+/** episodes with a choice: the scene that ends in it, and its two endings (in track order) */
+export const BRANCH: Partial<Record<Part, { ask: SceneId; first: SceneId; second: SceneId }>> = {
+  3: { ask: 'nssix', first: 'nshello', second: 'nsgo' },
+  4: { ask: 'p3run', first: 'p3bus', second: 'p3turn' },
+};
+
 /** which part is playing: the scroll track only covers that part's scenes */
-let activePart: 1 | 2 = 1;
-export const partOf = (s: SceneDef): 1 | 2 => s.part ?? 1;
-const windowOf = (part: 1 | 2) => SCENES.map((s, i) => (partOf(s) === part ? i : -1)).filter((i) => i >= 0);
+let activePart: Part = 1;
+export const partOf = (s: SceneDef): Part => s.part ?? 1;
+const windowOf = (part: Part) => SCENES.map((s, i) => (partOf(s) === part ? i : -1)).filter((i) => i >= 0);
 
 /** scroll length of the active part, in viewport heights */
 export let TOTAL_VH = 0;
 /** start/end of each scene in the active part's progress (0–1); scenes of the other part sit at -1 */
 export let RANGES: { id: SceneId; a: number; b: number }[] = [];
 
-export function setPart(part: 1 | 2) {
+export function setPart(part: Part) {
   activePart = part;
   const win = windowOf(part);
   TOTAL_VH = win.reduce((sum, i) => sum + SCENES[i].vh, 0);
@@ -261,7 +432,7 @@ export function setPart(part: 1 | 2) {
 setPart(1);
 export const currentPart = () => activePart;
 /** the first scene of a part */
-export const firstOf = (part: 1 | 2) => windowOf(part)[0];
+export const firstOf = (part: Part) => windowOf(part)[0];
 
 export function sceneAt(p: number): { index: number; local: number } {
   const win = windowOf(activePart);

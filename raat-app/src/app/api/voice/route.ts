@@ -12,7 +12,7 @@
 // With neither, the route answers 503 and the story plays with subtitles only.
 import { translate, type Gender, type Lang } from '@/data/translations';
 import type { Key } from '@/data/translations/en';
-import { VOICED, cleanName, type Style, type Who } from '@/lib/audio/lines';
+import { SERVER_VOICE, VOICED, cleanName, type Style, type Who } from '@/lib/audio/lines';
 
 export const runtime = 'nodejs';
 
@@ -61,10 +61,10 @@ async function azure(text: string, lang: Lang, who: Who, style: Style): Promise<
  * generated here on the server. The browser then makes it a ghost (slowed, doubled, echoing). The voice follows
  * the script the name is written in (Devanagari, Gujarati or Latin), so the name is pronounced, not spelled.
  */
-async function espeakName(name: string): Promise<ArrayBuffer | null> {
+async function espeakName(name: string, lang?: Lang): Promise<ArrayBuffer | null> {
   const { default: ESpeakNg } = await import('espeak-ng');
-  const v = /[\u0A80-\u0AFF]/.test(name) ? 'gu' : /[\u0900-\u097F]/.test(name) ? 'hi' : 'en';
-  const es = await ESpeakNg({ arguments: ['-v', `${v}+whisperf`, '-s', '78', '-p', '18', '-a', '190', '-g', '12', '-w', '/out.wav', `${name}...`] });
+  const v = lang ?? (/[\u0A80-\u0AFF]/.test(name) ? 'gu' : /[\u0900-\u097F]/.test(name) ? 'hi' : 'en');
+  const es = await ESpeakNg({ arguments: ['-v', `${v}+whisperf`, '-s', lang ? '104' : '78', '-p', '18', '-a', '190', '-g', '12', '-w', '/out.wav', `${name}...`] });
   const wav: Uint8Array = es.FS.readFile('/out.wav');
   return wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength) as ArrayBuffer;
 }
@@ -90,7 +90,7 @@ export async function GET(req: Request) {
   try {
     if (process.env.ELEVENLABS_API_KEY) { provider = 'elevenlabs'; audio = await elevenlabs(text, line.who, line.style); }
     else if (process.env.AZURE_SPEECH_KEY) { provider = 'azure'; audio = await azure(text, lang, line.who, line.style); }
-    else if (k === 'i_name') { provider = 'espeak'; audio = await espeakName(name); type = 'audio/wav'; }
+    else if (SERVER_VOICE.has(k)) { provider = 'espeak'; audio = k === 'i_name' ? await espeakName(name) : await espeakName(text, lang); type = 'audio/wav'; }
   } catch { audio = null; }
 
   if (!audio) {

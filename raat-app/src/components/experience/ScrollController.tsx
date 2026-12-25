@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { RANGES, SCENES, TOTAL_VH, cueAt, gamesOf, sceneAt } from '@/data/stories/last-passenger';
+import { BRANCH, RANGES, SCENES, TOTAL_VH, cueAt, gamesOf, sceneAt, sceneIndex } from '@/data/stories/last-passenger';
 import { events, live, store, useStore } from '@/lib/store';
 import { scroll } from '@/lib/scroll';
 
@@ -44,7 +44,16 @@ export default function ScrollController() {
     const st = ScrollTrigger.create({
       trigger: el, start: 'top top', end: 'bottom bottom',
       onUpdate(self) {
-        const p = self.progress;
+        let p = self.progress;
+        // branching episodes have two endings on one track: the choice comes before either, and each ending stays closed to the other
+        const br = BRANCH[store.get().part];
+        if (br) {
+          const run = RANGES[sceneIndex(br.ask)], bus = RANGES[sceneIndex(br.first)], turn = RANGES[sceneIndex(br.second)];
+          const st = store.get(), hold = (at: number) => { p = at; if (Math.abs(self.progress - at) > .0004) scroll.toProgress(at); };
+          if ((st.p3choice === 'none' || st.p3choice === 'ask') && p >= run.b - .0006) { hold(run.b - .0007); if (st.p3choice === 'none') { store.set({ p3choice: 'ask' }); scroll.lock(true); } }
+          else if (st.p3choice === 'run' && p >= bus.b - .0006) { hold(bus.b - .0007); if (!st.p3done) events.emit('p3-end-good'); }
+          else if (st.p3choice === 'turn' && p > run.b - .0007 && p < turn.a) hold(turn.a + .0001);
+        }
         const { index, local } = sceneAt(p);
         live.p = p; live.local = local; live.velocity = self.getVelocity();
         if (index !== live.sceneIndex) { live.sceneIndex = index; }

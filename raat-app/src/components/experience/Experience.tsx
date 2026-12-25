@@ -23,6 +23,8 @@ import { restoreSession } from '@/lib/session';
 import TicketScene from '@/components/scenes/TicketScene';
 import Part2Call from '@/components/ui/Part2Call';
 import { DollName, FuelGauge } from '@/components/ui/Part2Overlays';
+import FinaleOverlays from '@/components/ui/Part3Overlays';
+import NightOverlays from '@/components/ui/NightOverlays';
 
 // Heavy pieces load only when needed.
 const GhostDetectionGame = dynamic(() => import('@/components/games/GhostDetectionGame'), { ssr: false });
@@ -67,7 +69,7 @@ export default function Experience() {
 
   return (
     <main className={`lang-${lang} relative min-h-screen bg-ink text-bone`}>
-      {entered && (part === 2 || scene < sceneIndex('ticket')) && <WorldStage />}
+      {entered && (part > 1 || scene < sceneIndex('ticket')) && <WorldStage />}
       {entered && part === 1 && scene === 0 && <div className="fixed inset-0"><AtmosphereCanvas red density={1} /></div>}
       {entered && part === 1 && scene >= sceneIndex('ticket') && <div className="fixed inset-0 bg-ink"><AtmosphereCanvas red={scene === sceneIndex('end')} density={.7} /></div>}
       <ScrollController />
@@ -82,6 +84,8 @@ export default function Experience() {
           <Part2Call />
           <DollName />
           <FuelGauge />
+          {part === 3 && <NightOverlays />}
+          {part === 4 && <FinaleOverlays />}
           <FinalSequence />
           <SubliminalFlash />
           <EndScreen />

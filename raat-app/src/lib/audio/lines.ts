@@ -20,6 +20,9 @@ export const VOICED: Partial<Record<Key, { who: Who; style: Style }>> = {
   p2_c4: { who: 'kokila', style: 'close' },
   p2_e10: { who: 'kokila', style: 'close' },
   p2_call2: { who: 'kokila', style: 'phone' },
+  // Part 3
+  p3_call_a1: { who: 'kokila', style: 'phone' }, p3_call_a2: { who: 'kokila', style: 'phone' }, p3_call_a3: { who: 'kokila', style: 'phone' },
+  p3_call_b: { who: 'kokila', style: 'phone' }, p3_e8: { who: 'kokila', style: 'close' }, p3_h2: { who: 'kokila', style: 'close' }, p3_g4: { who: 'kokila', style: 'close' }, p3_g2: { who: 'ramesh', style: 'normal' },
 };
 
 /** keep letters, combining marks (Devanagari/Gujarati vowel signs), spaces, dots, apostrophes, hyphens; 32 chars max */
@@ -27,3 +30,6 @@ export function cleanName(raw: string | null): string {
   return (raw ?? '').normalize('NFC').replace(/[^\p{L}\p{M}\s.'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 32);
 }
 
+
+/** Lines the server can always speak without an account: the name, and the one who copies Kokila's voice (it should not sound human) */
+export const SERVER_VOICE: ReadonlySet<string> = new Set(['i_name', 'p3_call_b', 'p3_e8', 'p3_h2']);

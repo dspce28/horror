@@ -26,6 +26,8 @@ export const LIFE: Record<string, Life> = {
   'her-seated': { headA: [.53, .2, .04, .07], bodyA: [.43, .28, .62, .95], hair: [.53, .3, .07, .22], her: true },
   'her-window': { headA: [.6, .48, .1, .2], hair: [.62, .45, .2, .4], amp: .6, her: true },
   'her-upside': { hair: [.83, .4, .1, .35], amp: .5, her: true },
+  'p3-smile': { headA: [.5, .45, .16, .42], hair: [.5, .5, .3, .5], amp: .5, her: true },
+  'p3-grin': { headA: [.5, .45, .16, .42], hair: [.5, .5, .3, .5], amp: 1.2, her: true },
   'her-face': { headA: [.5, .4, .2, .38], hair: [.5, .45, .45, .55], amp: .6, eyes: [.4225, .327, .5725, .316], eyeR: [.03, .045], her: true },
 };
 

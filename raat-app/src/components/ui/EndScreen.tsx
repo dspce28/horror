@@ -4,17 +4,19 @@ import { ArrowLeft, ExternalLink, Film, Music2, RotateCcw, SkipForward } from 'l
 import { useT } from '@/hooks/useT';
 import { events, store, useStore } from '@/lib/store';
 import { audio } from '@/lib/audio/engine';
-import { replayStory, startPart2 } from '@/lib/replay';
+import { backToChoice, chooseEnding, replayStory, startPart, startPart2, startPart3 } from '@/lib/replay';
 import { FILMS, SONGS } from '@/data/recommendations';
 
-type Panel = 'menu' | 'teaser' | 'films' | 'songs';
+type Panel = 'menu' | 'films' | 'songs';
 
 /** END OF PART ONE: a quiet title card, one question, and four ways out. */
 export default function EndScreen() {
   const t = useT();
   const p1 = useStore((s) => s.finished);
   const p2 = useStore((s) => s.p2done);
-  const finished = p1 || p2;
+  const p3 = useStore((s) => s.p3done);
+  const night = useStore((s) => s.part === 3); // Episode 3; the other branching part is the hidden finale
+  const finished = p1 || p2 || !!p3;
   const lang = useStore((s) => s.lang);
   const [panel, setPanel] = useState<Panel>('menu');
   useEffect(() => { if (finished) setPanel('menu'); }, [finished]);
@@ -31,24 +33,24 @@ export default function EndScreen() {
       {panel === 'menu' && (
         <div className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center text-center">
           <p className="end-line text-[11px] uppercase tracking-[.5em] text-ash/70" style={{ animationDelay: '.2s' }}>{t('end_presents')}</p>
-          <h2 id="end-title" className="end-line mt-5 font-display text-4xl tracking-[.18em] text-bone sm:text-6xl" style={{ animationDelay: '1.4s' }}>{t('end_title')}</h2>
-          {p2 && <p className="end-line mt-3 font-display text-2xl tracking-[.3em] text-bone/80" style={{ animationDelay: '2.1s' }}>{t('p2_end_title')}</p>}
-          <p className="end-line mt-4 text-xs uppercase tracking-[.4em] text-[#b3262f]" style={{ animationDelay: '2.8s' }}>{t(p2 ? 'p2_end_part' : 'end_part')}</p>
-          <p className="end-line mt-12 max-w-md font-display text-xl text-bone/90 sm:text-2xl" style={{ animationDelay: '4.4s' }}>{t(p2 ? 'p2_end_q' : 'end_q')}</p>
+          <h2 id="end-title" className="end-line mt-5 font-display text-4xl tracking-[.18em] text-bone sm:text-6xl" style={{ animationDelay: '1.4s' }}>{t(p3 && night ? 'ns_title' : 'end_title')}</h2>
+          {(p2 || (p3 && !night)) && <p className="end-line mt-3 font-display text-2xl tracking-[.3em] text-bone/80" style={{ animationDelay: '2.1s' }}>{t(p3 ? (night ? 'ns_title' : 'p3_title') : 'p2_end_title')}</p>}
+          <p className="end-line mt-4 text-xs uppercase tracking-[.4em] text-[#b3262f]" style={{ animationDelay: '2.8s' }}>{t(p3 ? (night ? 'ns_end_part' : 'p3_end_part') : p2 ? 'p2_end_part' : 'end_part')}</p>
+          <p className="end-line mt-12 max-w-md font-display text-xl text-bone/90 sm:text-2xl" style={{ animationDelay: '4.4s' }}>{t(p3 ? (night ? (p3 === 'run' ? 'ns_end_q_run' : 'ns_end_q_turn') : p3 === 'run' ? 'p3_end_q_run' : 'p3_end_q_turn') : p2 ? 'p2_end_q' : 'end_q')}</p>
           <div className="end-line mt-14 grid w-full max-w-sm grid-cols-1 gap-3 sm:grid-cols-2" style={{ animationDelay: '6.2s' }}>
-            {/* Part 1 goes straight on into Part 2; after Part 2 there is only a hint of Part 3 */}
-            <button type="button" className="end-opt" onClick={() => (p2 ? setPanel('teaser') : startPart2())}><SkipForward size={16} aria-hidden />{t('end_next')}</button>
+            {/* each part goes straight on into the next; after Part 3, the ending not taken */}
+            {p3
+              ? <button type="button" className="end-opt" onClick={() => { if (p3 === 'turn' && !night) backToChoice(); else { store.set({ p3done: '' }); chooseEnding(p3 === 'run' ? 'turn' : 'run'); } }}><SkipForward size={16} aria-hidden />{t(night ? (p3 === 'run' ? 'ns_other_go' : 'ns_other_hello') : p3 === 'run' ? 'p3_other' : 'p3_retry')}</button>
+              : <button type="button" className="end-opt" onClick={() => (p2 ? startPart3() : startPart2())}><SkipForward size={16} aria-hidden />{t('end_next')}</button>}
             <button type="button" className="end-opt" onClick={() => setPanel('films')}><Film size={16} aria-hidden />{t('end_films')}</button>
             <button type="button" className="end-opt" onClick={() => setPanel('songs')}><Music2 size={16} aria-hidden />{t('end_songs')}</button>
-            {p2
-              ? <button type="button" className="end-opt" onClick={() => startPart2()}><RotateCcw size={16} aria-hidden />{t('p2_replay')}</button>
+            {p2 || p3
+              ? <button type="button" className="end-opt" onClick={() => (p3 ? startPart(night ? 3 : 4) : startPart2())}><RotateCcw size={16} aria-hidden />{t(p3 ? (night ? 'ns_replay' : 'p3_replay') : 'p2_replay')}</button>
               : <button type="button" className="end-opt" onClick={() => replayStory()}><RotateCcw size={16} aria-hidden />{t('end_replay')}</button>}
-            {p2 && <button type="button" className="end-opt sm:col-span-2" onClick={() => replayStory()}><RotateCcw size={16} aria-hidden />{t('p2_start_over')}</button>}
+            {(p2 || p3) && <button type="button" className="end-opt sm:col-span-2" onClick={() => replayStory()}><RotateCcw size={16} aria-hidden />{t('p2_start_over')}</button>}
           </div>
         </div>
       )}
-
-      {panel === 'teaser' && <Teaser onBack={() => setPanel('menu')} />}
 
       {panel === 'films' && (
         <List title={t('end_films')} note={t('end_films_note')} onBack={() => setPanel('menu')} back={t('end_back')}>
@@ -88,38 +90,6 @@ function List({ title, note, back, onBack, children }: { title: string; note: st
       <h3 className="mt-8 font-display text-3xl text-bone">{title}</h3>
       <p className="mt-2 text-xs text-ash/80">{note}</p>
       <ul className="mt-8 flex flex-col gap-3">{children}</ul>
-    </div>
-  );
-}
-
-/** Part two, in three lines and a sound. No more than that. */
-function Teaser({ onBack }: { onBack: () => void }) {
-  const t = useT();
-  const [step, setStep] = useState(0);
-  const p2m = store.get().part === 2; // after Part 2: no scene, just the promise of a third part
-  useEffect(() => {
-    const safe = store.get().safe;
-    const at = [1200, 4200, 7400, 8600, 10200];
-    const ids = at.map((ms, i) => window.setTimeout(() => {
-      setStep(i + 1);
-      if (i === 0) audio.dogCry(-.5);
-      if (i === 3) { audio.crunch(); if (!safe) audio.thump(.35, 60); }
-    }, ms));
-    return () => { ids.forEach(window.clearTimeout); };
-  }, []);
-  return (
-    <div className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center text-center">
-      <div className={`teaser-scene ${step >= 4 ? 'cut' : ''}`} aria-live="polite">
-        {!p2m && step >= 1 && step < 4 && <p className="end-line font-display text-2xl text-bone/90">{t('tz1')}</p>}
-        {!p2m && step >= 2 && step < 4 && <p className="end-line mt-4 font-display text-2xl text-bone/90">{t('tz2')}</p>}
-        {!p2m && step >= 3 && step < 4 && <p className="end-line mt-4 font-display text-2xl text-bone/90">{t('tz3')}</p>}
-      </div>
-      {step >= 5 && (
-        <>
-          <p className="end-line text-xs uppercase tracking-[.5em] text-[#b3262f]">{t(store.get().part === 2 ? 'p2_soon' : 'end_soon')}</p>
-          <button type="button" onClick={onBack} className="end-line ghost-btn mt-10 flex items-center gap-2" style={{ animationDelay: '1s' }}><ArrowLeft size={15} aria-hidden />{t('end_back')}</button>
-        </>
-      )}
     </div>
   );
 }

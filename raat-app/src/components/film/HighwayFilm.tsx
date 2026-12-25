@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { film } from '@/lib/film/clock';
-import { BIKE, DOOR_SHOT, P2, PUMP, WORLD, attendantAt, busAt, cameraAt, cameraP2 } from '@/lib/film/highway';
+import { BIKE, DOOR_SHOT, P2, PUMP, WORLD, attendantAt, busAt, cameraAt, cameraP2, riderAt } from '@/lib/film/highway';
 import { asphalt, dirt, fogSheet, glow, puddles, streak, tree } from '@/lib/film/textures';
 import { LENS_FRAG, LENS_VERT, PHOTO_FRAG, PHOTO_VERT } from '@/lib/three/shaders';
 import { texture } from '@/lib/three/textures';
@@ -282,17 +282,24 @@ function DoorShot({ small }: { small: boolean }) {
 /* ---------------- Part 2: the petrol pump, the bike, the attendant ---------------- */
 function PetrolPump() {
   const grp = useRef<THREE.Group>(null), tube = useRef<THREE.MeshBasicMaterial>(null), far = useRef<THREE.Sprite>(null), lamp = useRef<THREE.PointLight>(null);
+  const inside = useRef<THREE.Sprite>(null), disp = useRef<THREE.MeshBasicMaterial>(null), lit = useRef<THREE.Group>(null), win = useRef<THREE.MeshBasicMaterial>(null);
   const g = useMemo(() => glow('225,255,235'), []), amber = useMemo(() => glow('255,190,120'), []);
   useDispose(g, amber);
   const { x, z, w, d, h } = PUMP;
   useFrame(() => {
     // it is only there on the way back: on the walk away from the bus, the road ahead is empty
     const t = film.t, on = t >= P2.ret[0], gp = grp.current; if (!gp) return;
-    gp.visible = on; if (!on) return;
+    gp.visible = on && t < P2.ride + 1; if (!gp.visible) return;
+    // Part 3: the light goes out for good. It has been out for years.
+    const alive = t < P2.dies - .5 || (t < P2.dies && Math.random() < .5);
+    if (lit.current) lit.current.visible = alive;
+    if (inside.current) inside.current.visible = alive;
+    if (disp.current) disp.current.color.set(alive ? '#5f8f6f' : '#0c0e0d');
+    if (win.current) win.current.color.set(alive ? '#c99a5a' : '#0b0b0c');
     // one tube light is old: it stutters now and then
     const now = performance.now(), stutter = (Math.sin(now / 1300) > .97 && Math.random() < .5) ? .35 : 1;
     if (tube.current) tube.current.color.setScalar(.95 * stutter);
-    if (lamp.current) lamp.current.intensity = 38 * stutter;
+    if (lamp.current) lamp.current.intensity = alive ? 38 * stutter : 0;
     // from far down the road it is only a dim light in the fog
     if (far.current) { const dist = Math.abs((t < 135 ? -340 + (t - 120) / 15 * 190 : -110) - z); far.current.visible = dist > 40; far.current.scale.setScalar(6 + Math.min(1, dist / 200) * 10); }
   });
@@ -305,23 +312,25 @@ function PetrolPump() {
       <mesh position={[0, h, 0]}><boxGeometry args={[w, .45, d]} /><meshStandardMaterial color="#c9c7bf" roughness={.8} /></mesh>
       <mesh position={[0, h + .3, 0]}><boxGeometry args={[w + .1, .18, d + .1]} /><meshStandardMaterial color="#7a1d1d" roughness={.7} /></mesh>
       {pillars.map(([px, pz], i) => <mesh key={i} position={[px, h / 2, pz]}><boxGeometry args={[.32, h, .32]} /><meshStandardMaterial color="#8f8b82" roughness={.85} /></mesh>)}
+      <group ref={lit}>
       {[-1.6, 0, 1.6].map((pz, i) => (
         <mesh key={i} position={[0, h - .25, pz]}><boxGeometry args={[w * .7, .06, .12]} /><meshBasicMaterial ref={i === 1 ? tube : undefined} color="#eefff4" /></mesh>
       ))}
       <sprite position={[0, h - .5, 0]} scale={[9, 5, 1]}><spriteMaterial map={g} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={.55} /></sprite>
+      </group>
       <pointLight ref={lamp} position={[0, h - .6, 0]} color="#e6fff0" intensity={38} distance={26} decay={1.5} />
       {/* the dispenser: no brand, a small dim display */}
       <group position={[-1.6, 0, 1.5]}>
         <mesh position={[0, .45, 0]}><boxGeometry args={[1.1, .9, .7]} /><meshStandardMaterial color="#6e6c66" roughness={.8} /></mesh>
         <mesh position={[0, 1.3, 0]}><boxGeometry args={[.8, .9, .45]} /><meshStandardMaterial color="#b9b4a8" roughness={.7} /></mesh>
-        <mesh position={[0, 1.42, .23]}><planeGeometry args={[.42, .2]} /><meshBasicMaterial color="#5f8f6f" /></mesh>
+        <mesh position={[0, 1.42, .23]}><planeGeometry args={[.42, .2]} /><meshBasicMaterial ref={disp} color="#5f8f6f" /></mesh>
         <mesh position={[.43, 1.1, 0]}><boxGeometry args={[.06, .5, .08]} /><meshStandardMaterial color="#202020" /></mesh>
       </group>
       {/* the attendant's cabin, its window lit amber */}
       <group position={[w / 2 + 2.2, 0, -1.5]}>
         <mesh position={[0, 1.4, 0]}><boxGeometry args={[3, 2.8, 3]} /><meshStandardMaterial color="#8a8172" roughness={.95} /></mesh>
-        <mesh position={[-1.51, 1.5, .2]} rotation-y={-Math.PI / 2}><planeGeometry args={[1.2, .8]} /><meshBasicMaterial color="#c99a5a" /></mesh>
-        <sprite position={[-1.7, 1.5, .2]} scale={[2.2, 1.6, 1]}><spriteMaterial map={amber} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={.5} /></sprite>
+        <mesh position={[-1.51, 1.5, .2]} rotation-y={-Math.PI / 2}><planeGeometry args={[1.2, .8]} /><meshBasicMaterial ref={win} color="#c99a5a" /></mesh>
+        <sprite ref={inside} position={[-1.7, 1.5, .2]} scale={[2.2, 1.6, 1]}><spriteMaterial map={amber} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={.5} /></sprite>
       </group>
       {/* a sign on a pole, blank and faded */}
       <group position={[-w / 2 - 1.2, 0, -d / 2 - 2]}>
@@ -341,7 +350,7 @@ function ParkedBike({ gender, small }: { gender: 'm' | 'f'; small: boolean }) {
   void small;
   useFrame(({ camera }) => {
     const m = ref.current; if (!m) return;
-    const on = film.t >= P2.start; const tx = on ? texture(url, true) : null;
+    const on = film.t >= P2.start && film.t < P2.ride; const tx = on ? texture(url, true) : null;
     m.visible = on && !!tx; if (!m.visible || !tx) return;
     const mat = m.material as THREE.MeshBasicMaterial; if (mat.map !== tx) { mat.map = tx; mat.needsUpdate = true; }
     m.rotation.y = Math.atan2(camera.position.x - BIKE.x, camera.position.z - BIKE.z);
@@ -378,6 +387,27 @@ function Attendant() {
   });
   if (!tex) return null;
   return <mesh ref={ref}><planeGeometry args={[.64, 1.7]} /><meshBasicMaterial map={tex} transparent alphaTest={.3} /></mesh>;
+}
+
+/* ---------------- Part 3: riding, and what is standing in the headlight ---------------- */
+function Rider() {
+  const light = useRef<THREE.PointLight>(null), her = useRef<THREE.Mesh>(null), g = useMemo(() => glow('255,236,205'), []), pool = useRef<THREE.Mesh>(null);
+  useDispose(g);
+  useFrame(({ camera }) => {
+    const t = film.t, riding = t >= P2.ride, l = light.current, m = her.current, p = pool.current; if (!l || !m || !p) return;
+    l.visible = p.visible = riding; m.visible = false; if (!riding) return;
+    l.position.set(camera.position.x, 1.1, camera.position.z - 6); p.position.set(camera.position.x, .03, camera.position.z - 11);
+    const d = riderAt(t), tx = texture('/assets/part3/p3-other-figure.webp', true); if (d == null || !tx) return;
+    const mat = m.material as THREE.MeshBasicMaterial; if (mat.map !== tx) { mat.map = tx; mat.needsUpdate = true; }
+    m.visible = true; m.position.set(camera.position.x + .05, .92, camera.position.z - d); mat.color.setScalar(Math.min(1.15, .25 + 9 / (d + 6)));
+  });
+  return (
+    <>
+      <pointLight ref={light} color="#ffe9c4" intensity={26} distance={34} decay={1.4} />
+      <mesh ref={pool} rotation-x={-Math.PI / 2}><planeGeometry args={[7, 22]} /><meshBasicMaterial map={g} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={.3} /></mesh>
+      <mesh ref={her} visible={false}><planeGeometry args={[.503, 1.84]} /><meshBasicMaterial transparent alphaTest={.3} /></mesh>
+    </>
+  );
 }
 
 /* ---------------- camera, cuts and the lens ---------------- */
@@ -463,6 +493,7 @@ export default function HighwayFilm({ gender, small, reduced }: { gender: 'm' | 
       <PetrolPump />
       <ParkedBike gender={gender} small={small} />
       <Attendant />
+      <Rider />
       <DoorShot small={small} />
       <FilmCamera reduced={reduced} />
     </Canvas>

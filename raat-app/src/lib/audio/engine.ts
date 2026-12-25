@@ -586,6 +586,55 @@ class AudioEngine {
   }
   /** out of breath after running */
   breathHeavy(n = 4) { if (!this.ok) return; for (let i = 0; i < n; i++) window.setTimeout(() => this.breath(), i * 760); }
+  /* ---------- Episode 3 ---------- */
+  /** an old mechanical keyboard, somewhere in the room: uneven, then a long key */
+  typing(v = .5, pan = 0, n = 13) {
+    if (!this.ok) return; const c = this.ctx!; let t = this.now;
+    for (let i = 0; i < n; i++) { t += .07 + Math.random() * .13 + (Math.random() < .15 ? .25 : 0); const last = i === n - 1, s = this.src(), bp = c.createBiquadFilter(), g = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = last ? 900 : 2100 + Math.random() * 1400; bp.Q.value = 1.4; this.env(g, t, [[.002, v * (last ? .34 : .2) * (.6 + Math.random() * .5)], [last ? .07 : .028, 0]]); s.connect(bp); bp.connect(g); this.out(g, pan, .35); s.start(t, Math.random()); s.stop(t + .09); }
+  }
+  /** a tube light catching: starter ticks, a clink of glass, a breath of hum */
+  tubeOn(v = .5) {
+    if (!this.ok) return; const c = this.ctx!;
+    [0, .09, .16, .34, .42].forEach((d, i) => { const t = this.now + d, s = this.src(), hp = c.createBiquadFilter(), g = c.createGain(); hp.type = 'highpass'; hp.frequency.value = 1900; this.env(g, t, [[.001, v * (i === 4 ? .3 : .14)], [.022, 0]]); s.connect(hp); hp.connect(g); this.out(g, 0, .6); s.start(t, Math.random()); s.stop(t + .04); }); this.thump(v * .22, 150);
+  }
+  /** the main relay: every light in the room at once */
+  lightsOff() { if (!this.ok) return; this.thump(.5, 95); window.setTimeout(() => this.thump(.16, 240), 60); }
+  /** castors over tiles */
+  chairRoll() {
+    if (!this.ok) return; const c = this.ctx!, t = this.now, s = this.src(), bp = c.createBiquadFilter(), g = c.createGain(), am = c.createOscillator(), ag = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = .8; am.type = 'square'; am.frequency.setValueAtTime(15, t); am.frequency.linearRampToValueAtTime(5, t + 2); ag.gain.value = .09; am.connect(ag); ag.connect(g.gain);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.17, t + .2); g.gain.linearRampToValueAtTime(.1, t + 1.6); ag.gain.setValueAtTime(.09, t + 1.8); ag.gain.linearRampToValueAtTime(0, t + 2.1); g.gain.linearRampToValueAtTime(0, t + 2.1); s.connect(bp); bp.connect(g); this.out(g, .5, .45); s.start(t); am.start(t); s.stop(t + 2.2); am.stop(t + 2.2); window.setTimeout(() => this.creak(.25, .4), 1900);
+  }
+  /** the lift: motor and cable, then a lurch */
+  liftMove() { if (!this.ok) return; const c = this.ctx!, t = this.now, s = this.src(), lp = c.createBiquadFilter(), g = c.createGain(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(90, t); lp.frequency.linearRampToValueAtTime(230, t + 1.6); lp.frequency.linearRampToValueAtTime(110, t + 5); this.env(g, t, [[.5, .55], [4, .45], [5.2, 0]]); s.connect(lp); lp.connect(g); this.out(g, 0, .1); s.start(t, Math.random()); s.stop(t + 5.3); this.metalVibe(.8); }
+  liftDoor() { if (!this.ok) return; const c = this.ctx!, t = this.now, s = this.src(), bp = c.createBiquadFilter(), g = c.createGain(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(500, t); bp.frequency.linearRampToValueAtTime(1100, t + 1.3); bp.Q.value = 1.5; this.env(g, t, [[.1, .16], [1.2, .12], [1.4, 0]]); s.connect(bp); bp.connect(g); this.out(g, 0, .4); s.start(t, Math.random()); s.stop(t + 1.5); window.setTimeout(() => this.thump(.4, 85), 1350); }
+
+  /* ---------- Part 3 ---------- */
+  /** ghungroo: a slow walk in heavy ankle bells; many tiny bells per step, no clear pitch */
+  ghungroo(v = .5, pan = 0, steps = 4) {
+    if (!this.ok) return; const c = this.ctx!;
+    for (let s = 0; s < steps; s++) for (let i = 0; i < 9; i++) {
+      const t = this.now + s * .72 + Math.random() * .13, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = 3100 + Math.random() * 3600;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .02 * (.5 + Math.random()), t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + .09 + Math.random() * .12); o.connect(g); this.out(g, pan + (Math.random() - .5) * .3, .55); o.start(t); o.stop(t + .24);
+    }
+    for (let s = 0; s < steps; s++) window.setTimeout(() => this.step(.2 * v, pan), s * 720);
+  }
+  /** tension: a wind that climbs for a few seconds and stops dead */
+  riser(sec = 3.4, v = .5) {
+    if (!this.ok) return; const c = this.ctx!, t = this.now, n = this.src(), bp = c.createBiquadFilter(), g = c.createGain(); bp.type = 'bandpass'; bp.Q.value = 1.6; bp.frequency.setValueAtTime(140, t); bp.frequency.exponentialRampToValueAtTime(2600, t + sec);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * .32, t + sec); g.gain.linearRampToValueAtTime(0, t + sec + .03); n.connect(bp); bp.connect(g); this.out(g, 0, .2); n.start(t, Math.random()); n.stop(t + sec + .05);
+    [55, 58.3].forEach((f) => { const o = c.createOscillator(), og = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.1, t + sec); og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(v * .16, t + sec); og.gain.linearRampToValueAtTime(0, t + sec + .03); o.connect(lp); lp.connect(og); this.out(og, 0, .2); o.start(t); o.stop(t + sec + .05); });
+  }
+  /** the stab every nineties horror serial had: a clashing chord, a drum, a crash */
+  sting(v = .8) {
+    if (!this.ok) return; const c = this.ctx!, t = this.now; if (this.safe) v *= .3;
+    [73.4, 77.8, 110, 155.6, 164.8, 220, 233.1].forEach((f, i) => { const o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 1.03, t); o.frequency.linearRampToValueAtTime(f, t + .12); o.detune.value = (Math.random() - .5) * 26; lp.type = 'lowpass'; lp.frequency.setValueAtTime(3400, t); lp.frequency.exponentialRampToValueAtTime(260, t + 1.7);
+      this.env(g, t, [[.012, v * .1], [.3, v * .06], [2.1, 0]]); o.connect(lp); lp.connect(g); this.out(g, (i % 2 ? 1 : -1) * .3, .6); o.start(t); o.stop(t + 2.2); });
+    this.thump(v * .9, 62); const n = this.src(), hp = c.createBiquadFilter(), g = c.createGain(); hp.type = 'highpass'; hp.frequency.value = 2400; this.env(g, t, [[.004, v * .16], [1.3, 0]]); n.connect(hp); hp.connect(g); this.out(g, 0, .5); n.start(t, Math.random()); n.stop(t + 1.4);
+  }
+  /** television static, for a moment */
+  staticBurst() { if (!this.ok) return; const c = this.ctx!, t = this.now, n = this.src(), bp = c.createBiquadFilter(), g = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = .4; this.env(g, t, [[.02, .2], [.35, .1], [1.1, 0]]); n.connect(bp); bp.connect(g); this.out(g, 0, .05); n.start(t, Math.random()); n.stop(t + 1.2); this.thump(.3, 90); }
+  /** water falling a long way down, and its echoes */
+  drip(v = .5) { if (!this.ok) return; const c = this.ctx!; [0, .34, .68, 1.02].forEach((d, i) => { const t = this.now + d, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(260, t + .05); this.env(g, t, [[.003, v * .16 / (i * 1.8 + 1)], [.09, 0]]); o.connect(g); this.out(g, i % 2 ? .3 : -.3, .9); o.start(t); o.stop(t + .12); }); }
   /** anklets, faint, somewhere behind: two steps' worth of tiny bells */
   anklet(v = .25) { if (!this.ok) return; this.bangles(v * .5, .2); window.setTimeout(() => this.bangles(v * .4, -.2), 620); }
   /** the diya: a few tiny crackles */
@@ -687,14 +736,14 @@ class AudioEngine {
    * Her laughter, made from breath and voice: a few short "ha"s falling in pitch.
    * `phone`: squeezed through a phone line.
    */
-  laugh(v = .6, phone = false) {
+  laugh(v = .6, phone = false, pitch = 1) {
     if (!this.ok) return; const c = this.ctx!;
     const n = 5 + Math.floor(v * 4), bus = c.createGain(); bus.gain.value = 1;
     let out: AudioNode = bus;
     if (phone) { const hp = c.createBiquadFilter(), lp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320; lp.type = 'lowpass'; lp.frequency.value = 3200; bus.connect(hp); hp.connect(lp); out = lp; }
     this.out(out, .05, phone ? .05 : .35, this.dlg);
     for (let i = 0; i < n; i++) {
-      const t = this.now + i * (.19 + Math.random() * .04), f0 = 330 - i * 14 + Math.random() * 10, len = .11 + Math.random() * .04;
+      const t = this.now + i / pitch * (.19 + Math.random() * .04), f0 = (330 - i * 14 + Math.random() * 10) * pitch, len = .11 + Math.random() * .04;
       const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 1.06, t); o.frequency.linearRampToValueAtTime(f0, t + len);
       const f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(), g = c.createGain(), g2 = c.createGain();
       f1.type = 'bandpass'; f1.frequency.value = 820; f1.Q.value = 5; f2.type = 'bandpass'; f2.frequency.value = 1250; f2.Q.value = 6;

@@ -95,6 +95,38 @@ export default function AudioController() {
         case 'tank-open': audio.creak(.15, .3); window.setTimeout(() => audio.thump(.12, 400), 500); break;
         case 'laugh': audio.laugh(.7, true); break;
         case 'p2-end': audio.hushAll(1.5); window.setTimeout(() => { store.set({ p2done: true }); }, 900); break;
+        // ---------- Episode 3: Night Shift ----------
+        case 'typing': audio.typing(.6, live.sceneIndex && Math.random() * 1.4 - .7); break;
+        case 'chat-in': audio.thump(.16, 210); buzzPhone([60]); break;
+        case 'tube-on': audio.tubeOn(.6); break;
+        case 'lights-off': audio.lightsOff(); audio.hushAll(1.2); break;
+        case 'chair-roll': audio.chairRoll(); break;
+        case 'corridor-flash': if (s.safe) audio.breathClose(); else { audio.sting(.75); audio.shriek(.25); live.shake = .5; buzzPhone([180]); } break;
+        case 'cam-switch': audio.staticBurst(); break;
+        case 'lift-door': audio.liftDoor(); break;
+        case 'lift-move': audio.liftMove(); break;
+        case 'lift-stop': audio.thump(.8, 60); audio.creak(.5, 0); live.shake = .5; break;
+        case 'hello-scream': if (s.safe) audio.hushAll(1); else { audio.shriek(.9); audio.sting(1); buzzPhone([350]); } window.setTimeout(() => audio.hushAll(2), 1100); break;
+        // ---------- Part 3 ----------
+        case 'tv-on': audio.startBed(); audio.staticBurst(); break;
+        case 'ghungroo': audio.ghungroo(.6, Math.random() * 1.2 - .6); break;
+        case 'riser': audio.riser(3.4, s.safe ? .2 : .5); break;
+        case 'sting': audio.sting(.8); break;
+        case 'pump-dies': audio.thump(.5, 70); audio.hushAll(2); break;
+        case 'seat-dip': audio.seatSpring(0); audio.fabric(0); window.setTimeout(() => audio.breathClose(), 900); live.shake = .15; break;
+        case 'call-tally': store.set({ calls: Math.min(3, s.calls + 1) }); audio.thump(.3, 55); break;
+        case 'p3-hush': audio.hushAll(1.6); break;
+        case 'rider-scream': if (s.safe) audio.breathClose(); else { audio.brake(); audio.shriek(.35); } break;
+        case 'scare-grin': if (s.safe) audio.whisper(0, .5); else { audio.sting(1); audio.shriek(.8); live.shake = 1; buzzPhone([350]); } break;
+        case 'well-drip': audio.drip(.6); break;
+        case 'hand-slam': if (s.safe) audio.thump(.2, 80); else { audio.thump(1, 58); audio.sting(.5); live.shake = .9; buzzPhone([200]); } break;
+        case 'photo-creep': audio.creak(.3, .4); audio.breath(); break;
+        case 'wet-steps': audio.footsteps(8, 'road'); break;
+        case 'laugh-low': audio.laugh(.9, false, .55); break;
+        case 'drop-scare': if (s.safe) audio.ropeCreak(.5); else { audio.sting(.9); audio.shriek(.6); live.shake = .8; buzzPhone([250]); } break;
+        case 'msg-turn': audio.vibrate(2); buzzPhone([150, 80, 150]); store.set({ notice: { id: Date.now(), k: 'p3_msg', from: 'kokila' } }); break;
+        case 'p3-end-good': audio.hushAll(2); store.set({ p3done: 'run' }); break;
+        case 'p3-end-bad': audio.stopRing(); audio.hushAll(2); store.set({ p3done: 'turn' }); break;
         default: break;
       }
     });
@@ -123,24 +155,24 @@ export default function AudioController() {
       const s = store.get();
       // before boarding: the empty road (soft wind, the bus arriving). After the door shuts: only the horror theme and
       // single effects (no rain, no wind, no engine drone, no tube hum, no rattle)
-      const p2 = id.startsWith('p2');
+      const p2 = id.startsWith('p2') || id.startsWith('p3'); // Episode 3 is indoors: no wind at all, only the building
       const before = id === 'open' || id === 'highway' || id === 'bus' || (id === 'board' && t < .55);
       audio.setEngine(before && id !== 'open' ? w.engine * .7 : 0, w.rpm);
       audio.dread(w.dread);
       // Part 2: the petrol pump's tube light hums
-      audio.setBuzz(id === 'p2pump' && t < .93 ? .35 : 0);
-      audio.setBike(id === 'highway' && t < .5 ? 1 : 0, .6);
+      audio.setBuzz((id === 'p2pump' && t < .93) || (id === 'p3pump' && t < .55) ? .35 : id === 'nsdesk' && t < .43 ? .3 : id === 'nslights' && t > .5 && t < .9 ? .22 : id === 'nsdoor' ? .2 : 0);
+      audio.setBike((id === 'highway' && t < .5) || (id === 'p3ride' && t < .94) ? 1 : 0, .6);
       // Part 2 outdoors: a few insects, very low, on the road and at the crossroads only
       audio.setInsects(id === 'p2call' || id === 'p2cross' ? .12 : 0);
       audio.setRain(0);
       const heart = (id === 'driver' && t > .7) || (id === 'reveal' && t > .4 && t < .9) ? 90 : id === 'inside' && t > .6 ? 70
-        : (id === 'p2her' && t > .3 && t < .7) || (id === 'p2banyan' && t > .3 && t < .72) || (id === 'p2house' && t > .6 && t < .9) ? 80 : 0;
+        : (id === 'p2her' && t > .3 && t < .7) || (id === 'p2banyan' && t > .3 && t < .72) || (id === 'p2house' && t > .6 && t < .9) || (id === 'nslights' && t > .46 && t < .9) || (id === 'nssix' && t > .5 && t < .8) || (id === 'nshello' && t > .3 && t < .64) || (id === 'p3ride' && t > .5 && t < .78) || (id === 'p3photo' && t > .34) || (id === 'p3moon' && t > .4 && t < .66) || (id === 'p3run' && t < .78) ? 80 : s.p3choice === 'ask' ? 120 : 0;
       audio.setHeart(s.game ? 0 : heart);
       // the horror theme stays under the whole story, low; the effects sit above it
       const call = s.call !== 'IDLE' && s.call !== 'DONE';
       audio.themeLevel(s.game ? .07 : call || s.p2call === 'RING' || s.p2call === 'TALK' ? .05 : id === 'p2banyan' && t > .72 && t < .8 ? 0 : .12);
       // wind: before boarding in Part 1; everywhere outside in Part 2, but gone in the banyan's silence and the black at the end
-      const p2wind = p2 && !(id === 'p2banyan' && t > .72 && t < .8) && !(id === 'p2pump' && t > .93) ? (id === 'p2build' ? .9 : .6) : 0;
+      const p2wind = p2 && !(id === 'p2banyan' && t > .72 && t < .8) && !(id === 'p2pump' && t > .93) && !(id === 'p3bus' && t > .1) && !(id === 'p3run' && t > .78) && !(id === 'p3turn' && t < .1) ? (id === 'p2build' || id === 'p3ride' ? .9 : .6) : 0;
       audio.bedLevel(before ? .75 : p2wind, before || p2 ? 1 : 2.5);
       if (i < sceneIndex('reveal')) audio.restoreMusic();
       const c = store.get().call; if (c !== 'IDLE' && c !== 'DONE') audio.themeLevel(0);

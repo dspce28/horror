@@ -7,7 +7,7 @@ import { setPart, type GameId } from '@/data/stories/last-passenger';
 
 const KEY = 'raat-session';
 
-interface Saved { start: number; tz: string; hour12: boolean; call: CallState; declines: number; results: Partial<Record<GameId, GameResult>>; part?: 1 | 2 }
+interface Saved { start: number; tz: string; hour12: boolean; call: CallState; declines: number; results: Partial<Record<GameId, GameResult>>; part?: 1 | 2 | 3 | 4 }
 
 /**
  * THE story clock. Called once, when the visitor presses Begin: captures their local time, time zone and
@@ -35,7 +35,7 @@ export function restoreSession() {
     // a call in progress is parked (not reopened on page load); the decline count is kept
     store.set({ sessionStart: s.start, tz: s.tz, hour12: s.hour12, call: s.call === 'DONE' ? 'DONE' : 'IDLE', declines: s.declines, results: s.results ?? {} });
     // a visitor who reached Part 2 comes back to Part 2 (from its start)
-    if (s.part === 2) { setPart(2); store.set({ part: 2 }); }
+    if (s.part && s.part > 1) { setPart(s.part); store.set({ part: s.part }); }
   } catch { /* nothing saved */ }
 }
 

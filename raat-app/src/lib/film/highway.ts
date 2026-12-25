@@ -75,12 +75,13 @@ export const CUES: [number, CueId][] = [
 ];
 
 /* ================= Part 2 on the same road (film time 100+) ================= */
-export const P2 = { start: 100, call: [100, 112] as [number, number], ret: [120, 135] as [number, number], pump: [135, 150] as [number, number] };
+export const P2 = { start: 100, dies: 155.6, ride: 160, call: [100, 112] as [number, number], ret: [120, 135] as [number, number], pump: [135, 150] as [number, number] };
 /** the petrol pump: just past the place the bike stopped, on the same verge, hidden in Part 1's fog */
 export const PUMP = { x: 10.6, z: -82, w: 7, d: 9, h: 5.2 };
 export const BIKE = { x: WORLD.hero.x, z: WORLD.hero.z };
 /** the attendant walks from the dispenser to the bike */
 export function attendantAt(t: number): { x: number; z: number; visible: boolean } {
+  if (t >= 150) return { x: PUMP.x - 3.4, z: PUMP.z + 5.5, visible: t < P2.dies }; // Part 3: he stands under the light, holding out a receipt; then he isn't there
   const k = smooth(range(t, 143.4, 146.2));
   return { x: lerp(PUMP.x - 1.6, BIKE.x + .9, k), z: lerp(PUMP.z + 1.5, BIKE.z - .6, k), visible: t > 136 };
 }
@@ -88,6 +89,7 @@ export function attendantAt(t: number): { x: number; z: number; visible: boolean
 export function cameraP2(t: number, portrait: boolean): { pos: V3; look: V3; fov: number } {
   const h = WORLD.hero, fov = portrait ? 64 : 46;
   const bob = (moving: number) => Math.sin(t * 6.2) * .035 * moving;
+  if (t >= 150) return cameraP3(t, portrait);
   if (t < 116) {
     // where the bus vanished: hold on the empty road (the call), then walk away down it
     const walk = smooth(range(t, 103.5, 112)), z = lerp(h.z + 1, h.z - 34, walk);
@@ -113,3 +115,18 @@ export function cameraP2(t: number, portrait: boolean): { pos: V3; look: V3; fov
   const pos: V3 = [lerp(x, BIKE.x - 1.2, near), lerp(1.6, 1.25, near), lerp(z, BIKE.z - 3.2, near)];
   return { pos, look, fov: lerp(fov, portrait ? 50 : 34, near) };
 }
+
+/** Part 3 on the same road: at the bike, turning to the pump and back (150–160); then riding home (160–180) */
+function cameraP3(t: number, portrait: boolean): { pos: V3; look: V3; fov: number } {
+  if (t < P2.ride) {
+    const pos: V3 = [BIKE.x - 1.2, 1.45, BIKE.z - 3.2];
+    const bike = Math.atan2(BIKE.x - pos[0], BIKE.z - pos[2]), pump = Math.atan2(PUMP.x - 2.4 - pos[0], PUMP.z + 3 - pos[2]);
+    const turn = smooth(range(t, 150.6, 153)) * (1 - smooth(range(t, 157.7, 159)));
+    const yaw = lerp(bike, pump, turn);
+    return { pos, look: [pos[0] + Math.sin(yaw) * 10, 1.45 + turn * .7 - (1 - turn) * 1.4, pos[2] + Math.cos(yaw) * 10], fov: portrait ? 64 : lerp(38, 46, turn) };
+  }
+  const z = lerp(-112, -575, range(t, 160, 180)), sway = Math.sin(t * 2.3);
+  return { pos: [1.9 + sway * .16, 1.4 + Math.sin(t * 17) * .012, z], look: [1.9 + sway * .5, 1.25, z - 30], fov: portrait ? 68 : 54 };
+}
+/** she is not in the mirror any more: she is on the road, in the headlight */
+export function riderAt(t: number): number | null { return t > 176.5 && t < 179.05 ? lerp(42, 1.7, Math.pow(range(t, 176.5, 179), 1.5)) : null; }

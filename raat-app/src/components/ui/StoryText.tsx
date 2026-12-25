@@ -15,7 +15,7 @@ export default function StoryText() {
   const batt = useStore((s) => s.batt);
   const name = useStore((s) => s.name);
   const callOpen = useStore((s) => s.call !== 'IDLE' && s.call !== 'DONE');
-  const finished = useStore((s) => s.finished || s.p2done);
+  const finished = useStore((s) => s.finished || s.p2done || !!s.p3done || s.p3choice === 'ask');
   const cue = useMemo(() => {
     const [sid, k] = cueKey.split(':');
     const scene = SCENES.find((s) => s.id === sid);
@@ -34,7 +34,7 @@ export default function StoryText() {
       {cue.behind && <img src={ghostFace()} alt="" className="behind-face" key={`b-${cueKey}`} />}
       <p key={cueKey} className={`story-line ${isBig ? 'big' : isNar ? 'nar' : 'dialogue'} ${cue.direct ? 'direct' : ''}`}>
         {speaker && <span className={`speaker sp-${cue.who}`}>{speaker}</span>}
-        <span className="words">{isBig || cue.direct || cue.who === 'driver' || cue.who === 'her' ? <RevealText key={text} text={text} ms={isBig ? 1300 : 650} /> : text}</span>
+        <span className="words">{isBig || cue.direct || cue.who === 'driver' || cue.who === 'her' || cue.who === 'voice' ? <RevealText key={text} text={text} ms={isBig ? 1300 : 650} /> : text}</span>
       </p>
     </div>
   );

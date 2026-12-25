@@ -14,7 +14,10 @@ export type ImgId =
   | 'her-window' | 'her-upside' | 'her-front' | 'her-backseat' | 'her-seated'
   // Part 2
   | 'p2-highway-after-bus' | 'p2-highway-distant-light' | 'p2-crossroads-wide' | 'p2-black-doll-closeup' | 'p2-haveli-entrance'
-  | 'p2-banyan-courtyard' | 'p2-construction-building' | 'p2-ritual-house' | 'p2-lane-run' | 'p2-lane-run-2';
+  | 'p2-banyan-courtyard' | 'p2-construction-building' | 'p2-ritual-house' | 'p2-lane-run' | 'p2-lane-run-2'
+  | 'ns-door'
+  // Part 3
+  | 'p3-well' | 'p3-well-empty' | 'p3-village' | 'p3-red-moon' | 'p3-bus-behind' | 'p3-smile' | 'p3-grin' | 'p3-photograph';
 
 /** Part 2: Kokila standing in a photograph (a cut-out placed in depth). Image space; y is where her feet are. */
 export interface FigureShot {
@@ -27,6 +30,12 @@ export interface FigureShot {
   until?: number;
   /** how far away she is at the start (0 near … 1 far): fog and softness */
   far?: number;
+  /** falls into frame from above at this fraction of the shot, and swings */
+  drop?: number;
+  /** inside an old photograph: faded, warm */
+  sepia?: boolean;
+  /** seen through glass: how solid (0–1) */
+  solid?: number;
 }
 
 export interface Shot {
@@ -77,8 +86,11 @@ export interface Shot {
   /** the camera pans across the shot from `focus` to here (scroll-driven) */
   focusTo?: [number, number];
   figure?: FigureShot;
+  figure2?: FigureShot;
+  /** wet footprints on the road, heels first: revealed one by one */
+  prints?: boolean;
   /** eleven silhouettes in the branches: revealed one by one across [from, to] of the shot; `turn`: when one of them turns */
-  hang?: { from: number; to: number; turn?: number };
+  hang?: { from: number; to: number; turn?: number; twelve?: boolean };
   /** a diya flame at this point (x, y, size); `out`: fraction of the shot where it dies */
   diya?: [number, number, number];
   diyaOut?: number;
@@ -100,6 +112,10 @@ const CIRCLE: [number, number, number, number] = [.5, .8, .165, .088];
 const DIYA: [number, number, number] = [.548, .757, .6];
 const DOOR: [number, number, number, number] = [.33, .08, .68, .89];
 const HER = '/raat/cutouts/her-look.webp';
+
+// Part 3: the one who copies Kokila's voice. Plain saree, no border.
+const OTHER = '/assets/part3/p3-other-figure.webp', UPSIDE = '/assets/part3/p3-hanging-her.webp';
+const BLACK: Shot = { at: 0, img: 'black', focus: [.5, .5], zoom: [1, 1] };
 
 const SHOTS: Partial<Record<SceneId, Shot[]>> = {
   // the 30-second prototype: t = seconds / 30
@@ -234,6 +250,76 @@ const SHOTS: Partial<Record<SceneId, Shot[]>> = {
   ],
   p2return: [{ at: 0, img: 'p2-highway-distant-light', focus: [.5, .55], zoom: [1, 1.7], fog: 1, light: .8, glow: [.5, .57] }],
   p2pump: [{ at: 0, img: 'p2-highway-distant-light', focus: [.5, .56], zoom: [1.7, 2.2], fog: 1, light: .8, glow: [.5, .57] }],
+  /* ---------------- Episode 3 · Night Shift (3D office; only the glass door is a photograph) ---------------- */
+  nsopen: [BLACK],
+  nsdoor: [
+    { at: 0, img: 'ns-door', focus: [.55, .5], zoom: [1, 1.1], light: 1, flicker: 1 },
+    { at: .2, img: 'ns-door', focus: [.52, .74], zoom: [1.2, 1.7], light: 1, flicker: 1, glide: true, dofAt: [.52, .74] },
+    // the pattern faces the glass. Behind the glass, someone is standing
+    { at: .56, img: 'ns-door', focus: [.27, .5], zoom: [1.35, 1.6], light: .9, flicker: 1, glide: true, dofAt: [.2, .5], figure: { url: OTHER, from: [.315, .68, .33], far: 1, solid: .5 } },
+    { at: .88, img: 'ns-door', focus: [.27, .5], zoom: [1.6, 1.62], light: .7, flicker: 2, glide: true, dofAt: [.27, .5] },
+  ],
+  nsdesk: [{ at: 0, img: 'ns-door', focus: [.3, .45], zoom: [1.1, 1.4], light: .8 }], nslights: [{ at: 0, img: 'ns-door', focus: [.8, .5], zoom: [1, 1.8], light: .7, flicker: 2 }], // no-WebGL fallbacks
+  nscam: [{ at: 0, img: 'ns-door', focus: [.4, .5], zoom: [1.1, 1.3], light: .6 }], nslift: [BLACK], nssix: [{ at: 0, img: 'ns-door', focus: [.85, .5], zoom: [1.4, 2.2], light: .3 }],
+  nshello: [{ at: 0, img: 'ns-door', focus: [.25, .5], zoom: [1.2, 1.6], light: .8, flicker: 1 }], nsgo: [{ at: 0, img: 'ns-door', focus: [.25, .5], zoom: [1.4, 1.2], light: .7, lightTo: .1 }],
+  /* ---------------- Part 3 ---------------- */
+  p3open: [BLACK],
+  p3pump: [{ at: 0, img: 'p2-highway-distant-light', focus: [.5, .56], zoom: [1.7, 2.2], fog: 1, light: .8 }], // (3D; fallback)
+  p3ride: [{ at: 0, img: 'road', focus: [.47, .55], zoom: [1, 1.6], fog: 1, light: .7 }],                        // (3D; fallback)
+  p3well: [
+    { at: 0, img: 'p3-well-empty', focus: [.3, .4], focusTo: [.55, .55], zoom: [1.08, 1.15], light: .9, fog: .9 },
+    { at: .32, img: 'p3-well-empty', focus: [.58, .6], zoom: [1.3, 1.9], light: .85, fog: .9, glide: true, dofAt: [.55, .6] },
+    // the hand on the rim
+    { at: .7, img: 'p3-well', focus: [.61, .66], zoom: [2.1, 3], light: .95, fog: .7, dof: 1.2 },
+    { at: .9, img: 'p2-lane-run', focus: [.5, .6], zoom: [1.15, 1.5], light: .65, shake: .5, run: true },
+  ],
+  p3photo: [
+    { at: 0, img: 'p3-photograph', focus: [.42, .5], zoom: [1, 1.12], light: .8, dof: .4 },
+    { at: .32, img: 'p3-photograph', focus: [.72, .42], focusTo: [.68, .4], zoom: [1.2, 1.4], light: .75, dof: .4, glide: true,
+      figure: { url: OTHER, from: [.79, .5, .2], to: [.70, 1.02, .86], steps: 4, far: .5, sepia: true } },
+    { at: .8, img: 'p3-photograph', focus: [.6, .36], zoom: [1.5, 2.4], light: .6, lightTo: .35, dof: .4, glide: true, flicker: 1,
+      figure: { url: OTHER, from: [.63, 1.3, 1.25], far: 0, sepia: true } },
+  ],
+  p3moon: [
+    // someone under the tree
+    { at: 0, img: 'p3-village', focus: [.66, .52], focusTo: [.79, .6], zoom: [1.15, 2], light: .95, fog: .8 },
+    // the footprints come first; nobody is making them
+    { at: .16, img: 'p3-red-moon', focus: [.55, .55], zoom: [1.02, 1.2], light: 1.1, fog: .9, prints: true },
+    { at: .39, img: 'p3-red-moon', focus: [.6, .5], zoom: [1.2, 1.35], light: 1.05, fog: .9, glide: true, prints: true,
+      figure: { url: OTHER, from: [.655, .68, .23], to: [.6, 1.16, 1.04], steps: 5, far: .8 } },
+    { at: .75, img: 'p3-smile', focus: [.5, .47], zoom: [1, 1.14], light: .55, lightTo: 1, dof: .6 },
+    { at: .84, img: 'p3-grin', focus: [.5, .5], zoom: [1.02, 1.25], light: 1, dof: .5, shake: .12 },
+  ],
+  p3run: [
+    { at: 0, img: 'p2-lane-run-2', focus: [.5, .62], zoom: [1.15, 1.6], light: .7, shake: .5, run: true },
+    { at: .2, img: 'p3-village', focus: [.8, .38], zoom: [1.5, 1.6], light: .9, fog: .8,
+      figure: { url: UPSIDE, from: [.8, .02, .78], to: [.8, .66, .78], drop: .58, far: 0 } },
+    { at: .43, img: 'p2-lane-run', focus: [.5, .6], zoom: [1.15, 1.7], light: .7, shake: .5, run: true },
+    { at: .6, img: 'p3-bus-behind', focus: [.5, .52], zoom: [1, 1.5], light: .95, fog: .8, shake: .5, run: true },
+    { at: .7, img: 'bus-side', focus: [.2, .56], zoom: [1.1, 1.8], light: .85, fog: .9, shake: .35, run: true },
+    { at: .78, img: 'bus-side', focus: [.17, .56], zoom: [1.8, 1.9], light: .6, lightTo: .35, fog: 1, glide: true },
+  ],
+  p3bus: [
+    { at: 0, img: 'bus-side', focus: [.16, .56], zoom: [1.9, 3], light: .85, shake: .3 },
+    { at: .1, img: 'driver-turn', focus: [.55, .34], zoom: [1.08, 1.16], flicker: 1 },
+    { at: .2, img: 'her-seated', focus: [.53, .38], zoom: [1.1, 1.3], flicker: 1, dof: 1.1 },
+    { at: .31, img: 'her-front', focus: [.53, .3], zoom: [1.12, 1.22], light: .9, dof: .9 },
+    { at: .42, img: 'inside-empty', focus: [.5, .48], zoom: [1.04, 1.14], flicker: 1 },
+    // through the back window: two women in white. One saree has a border.
+    { at: .52, img: 'p3-red-moon', focus: [.52, .56], zoom: [1.7, 1.3], light: 1, fog: 1,
+      figure: { url: HER, from: [.44, .83, .5], to: [.47, .76, .3], far: .25 }, figure2: { url: OTHER, from: [.62, .83, .5], to: [.57, .76, .3], far: .25 } },
+    { at: .64, img: 'p3-red-moon', focus: [.52, .56], zoom: [1.3, 1.15], light: .95, fog: 1, vanish: true, lightTo: .3, glide: true },
+    // home; the door; then what is on the floor in front of it
+    { at: .73, img: 'p2-ritual-house', focus: [.5, .14], zoom: [1.95, 2.05], light: 1.05, warm: true, dof: .5 },
+    { at: .88, img: 'p2-ritual-house', focus: [.5, .14], focusTo: [.5, .62], zoom: [2.05, 1.25], light: 1, lightTo: .8, warm: true, dof: .5 },
+  ],
+  p3turn: [
+    BLACK,
+    { at: .1, img: 'p3-grin', focus: [.5, .5], zoom: [1.02, 1.5], light: 1, dof: .5, shake: .15 },
+    { at: .38, img: 'p2-banyan-courtyard', focus: [.5, .24], zoom: [1.3, 1.06], light: .75, fog: .9, hang: { from: -1, to: 0, twelve: true } },
+    { at: .55, img: 'p2-highway-distant-light', focus: [.5, .55], zoom: [1, 1.2], fog: 1, light: .8 },
+    { at: .7, img: 'p2-highway-distant-light', focus: [.5, .55], zoom: [1.2, 1.25], fog: 1, light: .45, glide: true },
+  ],
   ticket: [{ at: 0, img: 'black', focus: [.5, .5], zoom: [1, 1] }],
   // the empty road; the call happens on top of it
   end: [{ at: 0, img: 'road', focus: [.46, .55], zoom: [1.06, 1.1], rain: .4, fog: 1, light: .5 }],
@@ -256,7 +342,8 @@ export interface Frame {
   nudge: [number, number]; mirrorAmt: number; grip: number; press: number; shadow: [number, number, number] | null; shadowAmt: number;
   light: number; flicker: 0 | 1 | 2; shake: number; rain: number; glow: [number, number] | null; glowAmt: number; warm: boolean; fog: number; dof: number;
   // Part 2
-  fig: { url: string; x: number; y: number; h: number; amt: number; far: number } | null;
+  fig: { url: string; x: number; y: number; h: number; amt: number; far: number; drop: boolean; sepia: boolean } | null;
+  fig2: Frame['fig']; prints: number;
   hangN: number; hangTurn: number;
   diya: [number, number, number] | null; diyaAmt: number;
   circle: [number, number, number, number] | null;
@@ -295,21 +382,23 @@ export function frameAt(scene: SceneId, t: number, speaker: Speaker | null): Fra
 /** Part 2 effects for a shot at local time t */
 function part2At(s: Shot, t: number, end: number) {
   const L = end - s.at, u = L > 0 ? clamp((t - s.at) / L) : 0;
-  let fig: Frame['fig'] = null;
-  if (s.figure) {
-    const f = s.figure, to = f.to ?? f.from;
+  const place = (f?: FigureShot): Frame['fig'] => {
+    if (!f) return null;
+    const to = f.to ?? f.from;
     // stepped: each position holds, then she is a little closer (a short, soft change, never a walk)
     let k = u;
     if (f.steps) { const n = f.steps, i = Math.min(n - 1, Math.floor(u * n)), w = (u * n) - i; k = (i + smooth(range(w, .82, 1))) / (n - 1); k = clamp(k); }
+    if (f.drop != null) { const d = range(u, f.drop, f.drop + .05), b = range(u, f.drop + .05, f.drop + .3); k = d * d + (d >= 1 ? Math.sin(b * Math.PI * 3) * .06 * (1 - b) : 0); } // falls, bounces on the rope
     const gone = f.until != null && u > f.until;
-    fig = { url: f.url, x: lerp(f.from[0], to[0], k), y: lerp(f.from[1], to[1], k), h: lerp(f.from[2], to[2], k), amt: gone ? 0 : smooth(range(u, 0, .06)), far: (f.far ?? .5) * (1 - k) };
-  }
-  const hangN = s.hang ? (s.hang.from < 0 ? 11 : 11 * clamp((u - s.hang.from) / (s.hang.to - s.hang.from))) : 0;
+    return { url: f.url, x: lerp(f.from[0], to[0], k), y: lerp(f.from[1], to[1], k), h: lerp(f.from[2], to[2], k), amt: gone ? 0 : smooth(range(u, 0, .06)) * (f.solid ?? 1), far: (f.far ?? .5) * (1 - clamp(k)), drop: f.drop != null, sepia: !!f.sepia };
+  };
+  const fig = place(s.figure), fig2 = place(s.figure2);
+  const hangN = s.hang ? (s.hang.from < 0 ? (s.hang.twelve ? 11 + smooth(range(u, .15, .4)) : 11) : 11 * clamp((u - s.hang.from) / (s.hang.to - s.hang.from))) : 0;
   const hangTurn = s.hang?.turn != null ? smooth(range(u, s.hang.turn, Math.min(1, s.hang.turn + .5))) : 0;
   const diyaAmt = s.diya ? (s.diyaOut != null && u > s.diyaOut ? Math.max(0, 1 - (u - s.diyaOut) * 40) : 1) : 0;
   const doorOpen = s.door ? (s.doorAt ? (s.doorAt[0] < 0 ? 1 : smooth(range(u, s.doorAt[0], s.doorAt[1]))) : 0) : 0;
   return {
-    fig, hangN, hangTurn, diya: s.diya ?? null, diyaAmt, circle: s.circle ?? null, door: s.door ?? null, doorOpen,
+    fig, fig2, prints: s.prints ? (s.glide ? 1 : range(u, .05, .95)) : 0, hangN, hangTurn, diya: s.diya ?? null, diyaAmt, circle: s.circle ?? null, door: s.door ?? null, doorOpen,
     debris: s.debris ?? null, debrisT: s.debris ? u : 0, name: s.name ?? null, nameAmt: s.name ? smooth(range(u, .05, .25)) : 0, run: !!s.run,
   };
 }
@@ -348,6 +437,21 @@ export function soundAt(scene: SceneId, t: number) {
     case 'p2house': s.dread = .65; s.lights = false; break;
     case 'p2return': s.dread = .35 - t * .15; s.lights = false; break;
     case 'p2pump': s.dread = t < .45 ? .3 : 0; s.lights = false; break;
+    case 'nsopen': s.dread = .3 + t * .5; s.lights = false; break;
+    case 'nsdesk': s.dread = t < .43 ? .1 : .5; s.lights = false; break;
+    case 'nslights': s.dread = .3 + t * .7; s.lights = false; break;
+    case 'nsdoor': case 'nscam': case 'nslift': s.dread = .5; s.lights = false; break;
+    case 'nssix': s.dread = .8; s.lights = false; break;
+    case 'nshello': case 'nsgo': s.dread = t < .64 ? .5 : 0; s.lights = false; break;
+    case 'p3open': s.dread = .5 + t * .4; s.lights = false; break;
+    case 'p3pump': s.dread = t < .55 ? .15 : .7; s.lights = false; break;
+    case 'p3ride': s.dread = .3 + t * .7; s.lights = false; break;
+    case 'p3well': s.dread = .6 + t * .4; s.lights = false; break;
+    case 'p3photo': s.dread = .4 + t * .6; s.lights = false; break;
+    case 'p3moon': s.dread = t > .66 && t < .84 ? 0 : .8; s.lights = false; break;
+    case 'p3run': s.dread = t > .78 ? 0 : .9; s.lights = false; break;
+    case 'p3bus': s.dread = t < .73 ? .7 : 0; s.lights = false; break;
+    case 'p3turn': s.dread = t < .1 ? 0 : .8; s.lights = false; break;
     default: s.dread = 0; break;
   }
   return s;

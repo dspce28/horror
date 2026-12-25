@@ -2,7 +2,7 @@
 // Character voices in the browser: fetch a line from /api/voice (once per session), play it through the
 // audio director (one voice at a time, ducking, placement), and fall back to subtitles when there is no voice.
 import { audio } from './engine';
-import { VOICED, cleanName } from './lines';
+import { SERVER_VOICE, VOICED, cleanName } from './lines';
 import { store } from '@/lib/store';
 import { en, type Key } from '@/data/translations/en';
 
@@ -45,7 +45,7 @@ async function load(k: Key): Promise<AudioBuffer | null> {
   if (!audio.ok) return null;
   const lang = store.get().lang, who = VOICED[k]?.who;
   if (who && (await recordedLines()).has(`${k}-${lang}`)) return loadUrl(`/audio/voices/${who}/${k}-${lang}.mp3`);
-  if (!(await probe()) && !(k === 'i_name' && nameVoice)) return null;
+  if (!(await probe()) && !(SERVER_VOICE.has(k) && nameVoice)) return null;
   return loadUrl(url(k), k);
 }
 function loadUrl(u: string, k?: Key): Promise<AudioBuffer | null> {
@@ -55,10 +55,10 @@ function loadUrl(u: string, k?: Key): Promise<AudioBuffer | null> {
       const ctl = new AbortController(); const timer = window.setTimeout(() => ctl.abort(), 8000); // a slow network must not hold the story
       try {
         const r = await fetch(u, { signal: ctl.signal });
-        if (r.status === 503) { if (k !== 'i_name') available = false; return null; } // provider failed: subtitles from here on
+        if (r.status === 503) { if (!SERVER_VOICE.has(k ?? '')) available = false; return null; } // provider failed: subtitles from here on
         if (!r.ok) return null;
         const buf = await audio.ctx!.decodeAudioData(await r.arrayBuffer());
-        if (k !== 'i_name') available = true; return buf;
+        if (!SERVER_VOICE.has(k ?? '')) available = true; return buf;
       } catch { return null; } finally { window.clearTimeout(timer); }
     })();
     cache.set(u, p);
@@ -80,7 +80,7 @@ export async function say(k: Key, o: SayOpts = {}): Promise<number> {
   const buf = await load(k);
   if (!buf) return 0;
   // her calling the name: a ghost, slowed, doubled and echoing
-  return audio.speak(buf, { from: o.from, phone: o.phone ?? line.style === 'phone', whisper: line.style === 'whisper', ghost: k === 'i_name', gain: k === 'i_name' ? 1.5 : line.style === 'whisper' ? 1.15 : 1 });
+  return audio.speak(buf, { from: o.from, phone: o.phone ?? line.style === 'phone', whisper: line.style === 'whisper', ghost: SERVER_VOICE.has(k), gain: SERVER_VOICE.has(k) ? 1.5 : line.style === 'whisper' ? 1.15 : 1 });
 }
 
 /** play the last line again (the replay button) */

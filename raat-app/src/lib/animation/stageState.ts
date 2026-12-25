@@ -12,7 +12,7 @@ const P2_DIR: Record<string, string> = {
   'p2-haveli-entrance': 'haveli', 'p2-banyan-courtyard': 'banyan', 'p2-construction-building': 'construction', 'p2-ritual-house': 'abandoned-house',
   'p2-lane-run': 'transitions', 'p2-lane-run-2': 'transitions',
 };
-const base = (name: string) => (P2_DIR[name] ? `/assets/part2/${P2_DIR[name]}/${name}` : `/raat/scenes/${name}`);
+const base = (name: string) => (name.startsWith('ns-') ? `/assets/episode3/${name}` : name.startsWith('p3-') ? `/assets/part3/${name}` : P2_DIR[name] ? `/assets/part2/${P2_DIR[name]}/${name}` : `/raat/scenes/${name}`);
 export const sceneUrl = (name: string, small: boolean, kind: '' | 'depth' = '') =>
   kind === 'depth' ? `${base(name)}-d.webp` : `${base(name)}${small ? '-m' : ''}.webp`;
 

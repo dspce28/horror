@@ -35,12 +35,16 @@ export interface State {
   call: CallState;
   declines: number;
   /** which part of the story is playing */
-  part: 1 | 2;
+  part: 1 | 2 | 3 | 4;
   /** Part 2: her two calls (the walk-away call, the petrol-pump call) */
   p2call: 'IDLE' | 'RING' | 'TALK' | 'ENDED';
-  p2callN: 0 | 1 | 2;
+  p2callN: 0 | 1 | 2 | 3 | 4;
   /** Part 2 finished: END OF PART TWO */
   p2done: boolean;
+  /** Branching episodes (3 and the finale): how often the name has been called, the choice at the third call, and which ending finished */
+  calls: number;
+  p3choice: 'none' | 'ask' | 'run' | 'turn';
+  p3done: '' | 'run' | 'turn';
 }
 
 const initial: State = {
@@ -50,6 +54,7 @@ const initial: State = {
   batt: null, notice: null,
   sessionStart: null, tz: 'UTC', hour12: true, call: 'IDLE', declines: 0,
   part: 1, p2call: 'IDLE', p2callN: 0, p2done: false,
+  calls: 0, p3choice: 'none', p3done: '',
 };
 
 let state: State = initial;

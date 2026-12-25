@@ -14,7 +14,7 @@ const at = (x: number, y: number, z = DS * .4): [number, number, number] => [(x 
 
 /* ---------- Kokila in the photograph ---------- */
 const FIG_FRAG = /* glsl */ `
-uniform sampler2D uMap; uniform float uAmt; uniform float uFar; uniform float uTime; uniform vec3 uFog;
+uniform sampler2D uMap; uniform float uAmt; uniform float uFar; uniform float uTime; uniform vec3 uFog; uniform float uSepia; uniform float uLit;
 varying vec2 vUv;
 void main(){
   vec2 uv = vUv;
@@ -25,20 +25,22 @@ void main(){
   // night: cooler, darker; far away she is mostly fog
   vec3 col = c.rgb * vec3(.78, .82, .9);
   col = mix(col, uFog, uFar * .6);
+  // inside the old photograph she is as faded as everyone else
+  float gr = dot(c.rgb, vec3(.35, .5, .15)); col = mix(col, vec3(gr * .82 + .12, gr * .58 + .08, gr * .48 + .1), uSepia) * uLit;
   float a = c.a * uAmt * (1. - uFar * .25);
   if (a < .02) discard;
   gl_FragColor = vec4(col, a);
 }`;
 const FIG_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 
-function Figure() {
+function Figure({ which = 'fig' }: { which?: 'fig' | 'fig2' }) {
   const ref = useRef<THREE.Mesh>(null);
   const mat = useMemo(() => new THREE.ShaderMaterial({ vertexShader: FIG_VERT, fragmentShader: FIG_FRAG, transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { uMap: { value: null }, uAmt: { value: 0 }, uFar: { value: 0 }, uTime: { value: 0 }, uFog: { value: new THREE.Color('#2a3038') } } }), []);
+    uniforms: { uMap: { value: null }, uAmt: { value: 0 }, uFar: { value: 0 }, uTime: { value: 0 }, uFog: { value: new THREE.Color('#2a3038') }, uSepia: { value: 0 }, uLit: { value: 1 } } }), []);
   useEffect(() => () => mat.dispose(), [mat]);
   useFrame((state) => {
     const o = stage.out, m = ref.current; if (!o || !m) return;
-    const f = o.frame.fig;
+    const f = o.frame[which];
     const tx = f ? texture(f.url) : null;
     m.visible = !!f && !!tx && f.amt > .01;
     if (!f || !tx || !m.visible) return;
@@ -50,6 +52,8 @@ function Figure() {
     m.position.set(x, y + h / 2, DS * (.25 + (1 - f.far) * .55));
     m.scale.set(w, h, 1);
     const tt = state.clock.elapsedTime;
+    m.rotation.z = f.drop ? Math.sin(tt * 2.1) * .05 : 0; // hanging: she swings
+    mat.uniforms.uSepia.value = f.sepia ? 1 : 0; mat.uniforms.uLit.value = Math.min(1.1, .35 + o.light * .75);
     mat.uniforms.uTime.value = Math.floor(tt * 4) / 4; // she moves on a stepped clock, as in Part 1
     mat.uniforms.uAmt.value = f.amt * Math.min(1, o.light + .25);
     mat.uniforms.uFar.value = f.far;
@@ -86,6 +90,7 @@ function silhouette(v: number): THREE.CanvasTexture {
 const HANG: [number, number, number][] = [
   [.15, .18, .27], [.21, .04, .23], [.27, .24, .28], [.33, .08, .22], [.39, .01, .2], [.62, .03, .2],
   [.67, .15, .25], [.72, .02, .22], [.77, .23, .27], [.82, .08, .23], [.86, .26, .26],
+  [.52, .02, .42], // the twelfth (Part 3): nearest, in the middle
 ];
 function Hanging() {
   const texs = useMemo(() => (typeof document === 'undefined' ? null : [silhouette(1), silhouette(2), silhouette(1.6)]), []);
@@ -125,6 +130,38 @@ function Hanging() {
       ))}
     </>
   );
+}
+
+/* ---------- wet footprints, heels in front ---------- */
+function printTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d')!;
+  g.filter = 'blur(1.5px)'; g.fillStyle = 'rgba(255,214,170,1)';
+  // toes point up the picture (away), heel at the bottom (towards the visitor)
+  g.beginPath(); g.ellipse(32, 104, 13, 17, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(22, 96); g.bezierCurveTo(28, 78, 24, 62, 15, 46); g.lineTo(49, 42); g.bezierCurveTo(48, 66, 44, 82, 43, 96); g.fill();
+  g.beginPath(); g.ellipse(32, 42, 18, 13, -.12, 0, 7); g.fill();
+  [[16, 24, 6], [26, 18, 5], [35, 16, 4.6], [43, 19, 4.2], [50, 25, 3.8]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
+  return new THREE.CanvasTexture(c);
+}
+const STEPS = 13;
+function Footprints() {
+  const tex = useMemo(() => (typeof document === 'undefined' ? null : printTexture()), []);
+  const refs = useRef<(THREE.Mesh | null)[]>([]);
+  useEffect(() => () => tex?.dispose(), [tex]);
+  useFrame(() => {
+    const o = stage.out; if (!o) return;
+    refs.current.forEach((m, i) => {
+      if (!m) return;
+      const a = Math.min(1, Math.max(0, o.frame.prints * (STEPS + 1) - i)); m.visible = a > .01; if (!m.visible) return;
+      // from where she will stand, down the road to the lens: spacing and size follow the perspective
+      const u = Math.pow(i / (STEPS - 1), 1.9), s = .018 + u * .1, side = i % 2 ? 1 : -1;
+      const [x, y, z] = at(.655 - u * .15 + side * (.004 + u * .03), .69 + u * .27, DS * .3);
+      m.position.set(x, y, z); m.scale.set(s * PW * .62, s * PH * 1.15, 1); m.rotation.z = side * -.12;
+      (m.material as THREE.MeshBasicMaterial).opacity = a * (.5 + u * .25) * Math.min(1, o.light);
+    });
+  });
+  if (!tex) return null;
+  return <>{Array.from({ length: STEPS }, (_, i) => <mesh key={i} ref={(m) => { refs.current[i] = m; }} renderOrder={3}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={tex} transparent depthTest={false} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>)}</>;
 }
 
 /* ---------- the diya ---------- */
@@ -263,6 +300,8 @@ export default function Part2Layers() {
       <Diya />
       <DoorGap />
       <Figure />
+      <Figure which="fig2" />
+      <Footprints />
       <Hanging />
       <Debris />
     </>
