@@ -17,6 +17,23 @@ A story of its own, in the anthology spirit of 1990s Indian television horror: o
 | `nssix` | The burnt floor. Garlanded photographs of Meera, closer in each. The last frame holds the visitor's own name. Then the choice. | |
 | `nshello` / `nsgo` | Two endings: greet the new employee, or send them home | In `nshello` the lights finally come on for the visitor |
 
+## Scares (each one a different kind)
+| Where | What | In no-jump-scare mode |
+|---|---|---|
+| Desk | The screen dies with the lights; someone is standing behind the chair in the black glass | Same, breath only |
+| Desk | Every monitor in the room shows her face | Whisper instead of the sting |
+| Glass door | Burnt hands slap the glass from inside | Soft taps |
+| Corridor | The light above the visitor comes on at last. A woman is hanging from it, upside down | Rope creak, no scream |
+| Camera 2 | "Empty." It isn't: a pale, hairless figure stands in the aisle. Nobody points him out | Same |
+| Lift | One reflection in the steel door, and it isn't the visitor's | Same |
+| Sixth floor | The third photograph becomes the burnt face for a blink | No sound |
+| Sixth floor | The torch fails; when it returns, she is in it | Breath only |
+| Sixth floor | Ash and sparks; a dark figure in the red light behind Meera | Same |
+| Ending "hello" | The new employee's webcam, and who is behind her | No scream |
+| Ending "go home" | Camera 1: she never reached the lift. The third one is there | Slow fade, no lunge |
+
+Tube lights starting up blink about three times a second at most, for half a second, to go easier on photosensitive viewers. This is not a certified safety check.
+
 ## How it is made
 - `components/film/NightOffice.tsx`: the office, corridor and lift in real 3D. One small shader lights everything from a list of tube lights, so each can be switched alone, reflect in the floor tiles, and die.
 - `components/ui/NightOverlays.tsx`: chat, camera feed, watchman's call, the choice.

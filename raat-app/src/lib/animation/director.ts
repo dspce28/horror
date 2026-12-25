@@ -89,6 +89,8 @@ export interface Shot {
   figure2?: FigureShot;
   /** wet footprints on the road, heels first: revealed one by one */
   prints?: boolean;
+  /** burnt hands hitting the glass from inside, one after another across [from, to] of the shot */
+  hands?: [number, number];
   /** eleven silhouettes in the branches: revealed one by one across [from, to] of the shot; `turn`: when one of them turns */
   hang?: { from: number; to: number; turn?: number; twelve?: boolean };
   /** a diya flame at this point (x, y, size); `out`: fraction of the shot where it dies */
@@ -256,8 +258,8 @@ const SHOTS: Partial<Record<SceneId, Shot[]>> = {
     { at: 0, img: 'ns-door', focus: [.55, .5], zoom: [1, 1.1], light: 1, flicker: 1 },
     { at: .2, img: 'ns-door', focus: [.52, .74], zoom: [1.2, 1.7], light: 1, flicker: 1, glide: true, dofAt: [.52, .74] },
     // the pattern faces the glass. Behind the glass, someone is standing
-    { at: .56, img: 'ns-door', focus: [.27, .5], zoom: [1.35, 1.6], light: .9, flicker: 1, glide: true, dofAt: [.2, .5], figure: { url: OTHER, from: [.315, .68, .33], far: 1, solid: .5 } },
-    { at: .88, img: 'ns-door', focus: [.27, .5], zoom: [1.6, 1.62], light: .7, flicker: 2, glide: true, dofAt: [.27, .5] },
+    { at: .56, img: 'ns-door', focus: [.27, .5], zoom: [1.35, 1.6], light: .9, flicker: 1, glide: true, dofAt: [.2, .5], figure: { url: OTHER, from: [.315, .68, .33], far: 1, solid: .5 }, hands: [.25, .54] },
+    { at: .88, img: 'ns-door', focus: [.27, .5], zoom: [1.6, 1.62], light: .7, flicker: 2, glide: true, dofAt: [.27, .5], hands: [-1, 0] },
   ],
   nsdesk: [{ at: 0, img: 'ns-door', focus: [.3, .45], zoom: [1.1, 1.4], light: .8 }], nslights: [{ at: 0, img: 'ns-door', focus: [.8, .5], zoom: [1, 1.8], light: .7, flicker: 2 }], // no-WebGL fallbacks
   nscam: [{ at: 0, img: 'ns-door', focus: [.4, .5], zoom: [1.1, 1.3], light: .6 }], nslift: [BLACK], nssix: [{ at: 0, img: 'ns-door', focus: [.85, .5], zoom: [1.4, 2.2], light: .3 }],
@@ -343,7 +345,7 @@ export interface Frame {
   light: number; flicker: 0 | 1 | 2; shake: number; rain: number; glow: [number, number] | null; glowAmt: number; warm: boolean; fog: number; dof: number;
   // Part 2
   fig: { url: string; x: number; y: number; h: number; amt: number; far: number; drop: boolean; sepia: boolean } | null;
-  fig2: Frame['fig']; prints: number;
+  fig2: Frame['fig']; prints: number; hands: number;
   hangN: number; hangTurn: number;
   diya: [number, number, number] | null; diyaAmt: number;
   circle: [number, number, number, number] | null;
@@ -398,7 +400,7 @@ function part2At(s: Shot, t: number, end: number) {
   const diyaAmt = s.diya ? (s.diyaOut != null && u > s.diyaOut ? Math.max(0, 1 - (u - s.diyaOut) * 40) : 1) : 0;
   const doorOpen = s.door ? (s.doorAt ? (s.doorAt[0] < 0 ? 1 : smooth(range(u, s.doorAt[0], s.doorAt[1]))) : 0) : 0;
   return {
-    fig, fig2, prints: s.prints ? (s.glide ? 1 : range(u, .05, .95)) : 0, hangN, hangTurn, diya: s.diya ?? null, diyaAmt, circle: s.circle ?? null, door: s.door ?? null, doorOpen,
+    fig, fig2, hands: s.hands ? (s.hands[1] <= 0 ? 1 : range(u, s.hands[0], s.hands[1])) : 0, prints: s.prints ? (s.glide ? 1 : range(u, .05, .95)) : 0, hangN, hangTurn, diya: s.diya ?? null, diyaAmt, circle: s.circle ?? null, door: s.door ?? null, doorOpen,
     debris: s.debris ?? null, debrisT: s.debris ? u : 0, name: s.name ?? null, nameAmt: s.name ? smooth(range(u, .05, .25)) : 0, run: !!s.run,
   };
 }

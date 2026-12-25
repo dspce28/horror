@@ -490,7 +490,7 @@ export const en = {
   ns_g5: 'Past one in the morning. Fifth floor.',
   ns_g6: 'Three people are typing.',
   ns_h1: '{N} types two words. "Go home."',
-  ns_h2: 'The new one shivers, looks behind, picks up a bag, and runs.',
+  ns_h2: 'The new one shivers, looks behind her, grabs her bag, and runs.',
   ns_h3: 'Row by row, the lights go out.',
   ns_h4: 'Someone is typing…',
   ns_end_part: 'END OF EPISODE THREE',
@@ -503,6 +503,9 @@ export const en = {
   ep_tag2: 'Part two', ep_title2: 'The Circle', ep_about2: 'The bus is gone. She is still calling. Best after part one.',
   ep_tag3: 'Episode three', ep_title3: 'Night Shift', ep_about3: 'An office where the lights only come on when something moves. A new story.',
   ep_w2: 'Some shifts never end.', ep_w4: 'Before you begin, tell us who is working late tonight.',
+  ns_e7: 'In the steel door there is one reflection. It isn\'t {N}\'s.',
+  ns_h5: 'Camera 1. The corridor. She never reached the lift.',
+  ns_h6: 'Someone had already called it.',
 } as const;
 
 export type Key = keyof typeof en;

@@ -143,6 +143,25 @@ function printTexture(): THREE.CanvasTexture {
   [[16, 24, 6], [26, 18, 5], [35, 16, 4.6], [43, 19, 4.2], [50, 25, 3.8]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
   return new THREE.CanvasTexture(c);
 }
+/** a burnt palm: soot and rust, darkest at the heel and fingertips, dragged down a little */
+export function handTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = 160; c.height = 220; const g = c.getContext('2d')!; g.lineCap = 'round';
+  g.filter = 'blur(1.4px)'; g.strokeStyle = g.fillStyle = 'rgba(50,17,11,.96)';
+  g.beginPath(); g.ellipse(78, 126, 37, 40, .1, 0, 7); g.fill();
+  ([[56, 98, 38, 34, 15], [73, 90, 66, 14, 15], [91, 90, 95, 17, 14.5], [107, 100, 123, 38, 12.5], [47, 138, 17, 104, 16]] as number[][]).forEach(([a, b, x, y, w]) => { g.lineWidth = w; g.beginPath(); g.moveTo(a, b); g.lineTo(x, y); g.stroke(); });
+  g.globalAlpha = .4; [58, 78, 98].forEach((x, i) => { g.lineWidth = 9; g.beginPath(); g.moveTo(x, 150); g.lineTo(x + 2, 188 + i * 8); g.stroke(); });
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 240; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .5})`; g.fillRect(Math.random() * 160, Math.random() * 220, 1 + Math.random() * 4, 1 + Math.random() * 3); }
+  return new THREE.CanvasTexture(c);
+}
+// on the glass panes of the office door (image space): x, y, tilt, mirrored
+const HANDS: [number, number, number, number][] = [[.255, .47, .1, 1], [.375, .43, -.2, -1], [.2, .4, .3, 1], [.335, .55, .02, 1], [.27, .36, -.12, -1], [.4, .53, .22, -1], [.225, .56, -.3, 1]];
+function Hands() {
+  const tex = useMemo(() => (typeof document === 'undefined' ? null : handTexture()), []), refs = useRef<(THREE.Mesh | null)[]>([]);
+  useEffect(() => () => tex?.dispose(), [tex]);
+  useFrame(() => { const o = stage.out; if (!o) return; refs.current.forEach((m, i) => { if (!m) return; const a = Math.min(1, Math.max(0, o.frame.hands * HANDS.length - i)) > .5; m.visible = a; if (!a) return; const [x, y, r, s] = HANDS[i], p = at(x, y, DS * .35); m.position.set(...p); m.scale.set(.66 * s, .9, 1); m.rotation.z = r; }); });
+  if (!tex) return null;
+  return <>{HANDS.map((_, i) => <mesh key={i} ref={(m) => { refs.current[i] = m; }} visible={false} renderOrder={4}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={tex} transparent depthTest={false} depthWrite={false} side={THREE.DoubleSide} opacity={.9} /></mesh>)}</>;
+}
 const STEPS = 13;
 function Footprints() {
   const tex = useMemo(() => (typeof document === 'undefined' ? null : printTexture()), []);
@@ -302,6 +321,7 @@ export default function Part2Layers() {
       <Figure />
       <Figure which="fig2" />
       <Footprints />
+      <Hands />
       <Hanging />
       <Debris />
     </>

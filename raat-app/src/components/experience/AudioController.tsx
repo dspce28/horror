@@ -103,6 +103,14 @@ export default function AudioController() {
         case 'chair-roll': audio.chairRoll(); break;
         case 'corridor-flash': if (s.safe) audio.breathClose(); else { audio.sting(.75); audio.shriek(.25); live.shake = .5; buzzPhone([180]); } break;
         case 'cam-switch': audio.staticBurst(); break;
+        case 'black-screen': audio.breathClose(); if (!s.safe) audio.sting(.35); break;
+        case 'screens-eyes': if (s.safe) audio.whisper(0, .4); else { audio.sting(.7); live.shake = .3; } audio.laugh(.5, false, .55); break;
+        case 'glass-hit': if (s.safe) audio.thump(.14, 160); else { audio.thump(.75, 130); audio.windowTap(Math.random() - .6); live.shake = .3; buzzPhone([90]); } break;
+        case 'hang-scare': if (s.safe) audio.ropeCreak(.5); else { audio.sting(1); audio.shriek(.7); live.shake = .7; buzzPhone([300]); } break;
+        case 'photo-snap': if (!s.safe) audio.sting(.4); break;
+        case 'torch-out': audio.thump(.12, 300); audio.hushAll(.8); audio.breathClose(); break;
+        case 'torch-her': if (s.safe) audio.breath(); else { audio.sting(.85); audio.shriek(.45); live.shake = .6; buzzPhone([220]); } break;
+        case 'scare-third': if (s.safe) audio.whisper(0, .5); else { audio.staticBurst(); audio.thump(1, 48); audio.sting(1); audio.shriek(.5); live.shake = .8; buzzPhone([400]); } break;
         case 'lift-door': audio.liftDoor(); break;
         case 'lift-move': audio.liftMove(); break;
         case 'lift-stop': audio.thump(.8, 60); audio.creak(.5, 0); live.shake = .5; break;

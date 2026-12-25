@@ -248,22 +248,22 @@ export const SCENES: SceneDef[] = [
       { at: .03, who: 'nar', k: 'ns_a1' }, { at: .43, who: 'nar', k: 'ns_a2' }, { at: .54, who: 'nar', k: 'ns_a3' },
       { at: .68, who: 'nar', k: 'ns_a4' }, { at: .84, who: 'nar', k: 'ns_a5' },
     ],
-    events: [{ at: .03, id: 'typing' }, { at: .12, id: 'chat-in' }, { at: .2, id: 'typing' }, { at: .27, id: 'chat-in' }, { at: .35, id: 'chat-in' }, { at: .43, id: 'lights-off' }, { at: .62, id: 'chat-in' }, { at: .68, id: 'chair-roll' }, { at: .78, id: 'p3-hush' }, { at: .84, id: 'typing' }, { at: .92, id: 'typing' }],
+    events: [{ at: .03, id: 'typing' }, { at: .12, id: 'chat-in' }, { at: .2, id: 'typing' }, { at: .27, id: 'chat-in' }, { at: .35, id: 'chat-in' }, { at: .43, id: 'lights-off' }, { at: .455, id: 'black-screen' }, { at: .62, id: 'chat-in' }, { at: .68, id: 'chair-roll' }, { at: .78, id: 'p3-hush' }, { at: .84, id: 'typing' }, { at: .93, id: 'screens-eyes' }],
   },
   {
     // the pattern outside the glass door; the watchman's phone
     id: 'nsdoor', vh: 380, label: 'sc_nsdoor', part: 3,
     cues: [{ at: .04, who: 'nar', k: 'ns_b1' }, { at: .22, who: 'nar', k: 'ns_b2' }, { at: .4, who: 'nar', k: 'ns_b3' }, { at: .58, who: 'nar', k: 'ns_b4' }, { at: .9, who: 'nar', k: 'ns_b5' }],
-    events: [{ at: .22, id: 'ritual-move' }, { at: .58, id: 'sting' }, { at: .76, id: 'ns-call' }],
+    events: [{ at: .22, id: 'ritual-move' }, { at: .58, id: 'sting' }, { at: .64, id: 'glass-hit' }, { at: .68, id: 'glass-hit' }, { at: .705, id: 'glass-hit' }, { at: .725, id: 'glass-hit' }, { at: .76, id: 'ns-call' }],
   },
   {
     // the corridor: the lights come on by themselves, one after another, towards {N}
     id: 'nslights', vh: 520, label: 'sc_nslights', part: 3,
     cues: [
       { at: .03, who: 'nar', k: 'ns_c1' }, { at: .16, who: 'nar', k: 'ns_c2' }, { at: .3, who: 'nar', k: 'ns_c3' }, { at: .46, who: 'nar', k: 'ns_c4' },
-      { at: .75, who: 'nar', k: 'ns_c5' }, { at: .86, who: 'nar', k: 'ns_c6' }, { at: .93, who: 'voice', k: 'i_name', direct: true, voice: 'whisper', from: 'behind' },
+      { at: .75, who: 'nar', k: 'ns_c5' }, { at: .86, who: 'nar', k: 'ns_c6' }, { at: .915, who: 'voice', k: 'i_name', direct: true, voice: 'whisper', from: 'behind' },
     ],
-    events: [...[.16, .3, .4, .46, .52, .57, .61, .65, .69, .74].map((at) => ({ at, id: 'tube-on' })), { at: .6, id: 'riser' }, { at: .8, id: 'corridor-flash' }, { at: .9, id: 'lights-off' }],
+    events: [...[.16, .3, .4, .46, .52, .57, .61, .65, .69, .74].map((at) => ({ at, id: 'tube-on' })), { at: .6, id: 'riser' }, { at: .8, id: 'corridor-flash' }, { at: .9, id: 'lights-off' }, { at: .945, id: 'hang-scare' }],
   },
   {
     // the security cameras on {N}'s phone. {N} is not on any of them.
@@ -278,10 +278,10 @@ export const SCENES: SceneDef[] = [
     // the lift goes the wrong way, to a floor the building doesn't have
     id: 'nslift', vh: 460, label: 'sc_nslift', part: 3,
     cues: [
-      { at: .03, who: 'nar', k: 'ns_e1' }, { at: .18, who: 'nar', k: 'ns_e2' }, { at: .32, who: 'nar', k: 'ns_e3' }, { at: .46, who: 'nar', k: 'ns_e4' },
+      { at: .03, who: 'nar', k: 'ns_e1' }, { at: .18, who: 'nar', k: 'ns_e2' }, { at: .28, who: 'nar', k: 'ns_e3' }, { at: .36, who: 'nar', k: 'ns_e7' }, { at: .46, who: 'nar', k: 'ns_e4' },
       { at: .64, who: 'nar', k: 'ns_e5' }, { at: .84, who: 'nar', k: 'ns_e6' },
     ],
-    events: [{ at: .03, id: 'lift-door' }, { at: .14, id: 'lift-move' }, { at: .32, id: 'lift-move' }, { at: .46, id: 'lift-stop' }, { at: .62, id: 'lift-door' }, { at: .84, id: 'breath-far' }],
+    events: [{ at: .03, id: 'lift-door' }, { at: .14, id: 'lift-move' }, { at: .3, id: 'lift-move' }, { at: .36, id: 'breath-close' }, { at: .46, id: 'lift-stop' }, { at: .62, id: 'lift-door' }, { at: .84, id: 'breath-far' }],
   },
   {
     // the sixth floor, as the fire left it. Photographs with garlands. The last one has {N}'s name.
@@ -290,19 +290,19 @@ export const SCENES: SceneDef[] = [
       { at: .03, who: 'nar', k: 'ns_f1' }, { at: .13, who: 'nar', k: 'ns_f2' }, { at: .25, who: 'nar', k: 'ns_f3' }, { at: .38, who: 'nar', k: 'ns_f4' }, { at: .5, who: 'nar', k: 'ns_f5' },
       { at: .62, who: 'nar', k: 'ns_f6' }, { at: .73, who: 'nar', k: 'ns_f7' }, { at: .83, who: 'nar', k: 'ns_f8' }, { at: .92, who: 'nar', k: 'ns_f9' },
     ],
-    events: [{ at: .03, id: 'steps-stone' }, { at: .13, id: 'metal-vibe' }, { at: .25, id: 'photo-creep' }, { at: .38, id: 'photo-creep' }, { at: .5, id: 'riser' }, { at: .62, id: 'p3-hush' }, { at: .66, id: 'sting' }, { at: .83, id: 'tube-on' }, { at: .96, id: 'chat-in' }],
+    events: [{ at: .03, id: 'steps-stone' }, { at: .13, id: 'metal-vibe' }, { at: .25, id: 'photo-creep' }, { at: .38, id: 'photo-creep' }, { at: .5, id: 'riser' }, { at: .556, id: 'photo-snap' }, { at: .592, id: 'torch-out' }, { at: .606, id: 'torch-her' }, { at: .66, id: 'sting' }, { at: .83, id: 'tube-on' }, { at: .96, id: 'chat-in' }],
   },
   {
     // ending one: {N} says hello. Now {N} is the one the lights come on for.
     id: 'nshello', vh: 460, label: 'sc_nshello', part: 3,
     cues: [{ at: .03, who: 'nar', k: 'ns_g1' }, { at: .2, who: 'nar', k: 'ns_g2' }, { at: .4, who: 'nar', k: 'ns_g3' }, { at: .54, who: 'nar', k: 'ns_g4' }, { at: .76, who: 'big', k: 'ns_g5' }, { at: .9, who: 'nar', k: 'ns_g6' }],
-    events: [{ at: .03, id: 'typing' }, { at: .2, id: 'tube-on' }, { at: .29, id: 'tube-on' }, { at: .38, id: 'tube-on' }, { at: .47, id: 'tube-on' }, { at: .48, id: 'riser' }, { at: .64, id: 'hello-scream' }, { at: .9, id: 'typing' }],
+    events: [{ at: .03, id: 'typing' }, { at: .2, id: 'tube-on' }, { at: .29, id: 'tube-on' }, { at: .38, id: 'tube-on' }, { at: .47, id: 'tube-on' }, { at: .48, id: 'riser' }, { at: .62, id: 'hello-scream' }, { at: .9, id: 'typing' }],
   },
   {
     // ending two: {N} sends them home, and asks one question too few
-    id: 'nsgo', vh: 460, label: 'sc_nsgo', part: 3,
-    cues: [{ at: .03, who: 'nar', k: 'ns_h1' }, { at: .18, who: 'nar', k: 'ns_h2' }, { at: .34, who: 'nar', k: 'ns_h3' }, { at: .82, who: 'nar', k: 'ns_h4' }],
-    events: [{ at: .03, id: 'typing' }, { at: .18, id: 'steps-stone' }, { at: .34, id: 'lights-off' }, { at: .5, id: 'chat-in' }, { at: .6, id: 'chat-in' }, { at: .72, id: 'chat-in' }, { at: .76, id: 'p3-hush' }, { at: .84, id: 'typing' }, { at: .91, id: 'scare-grin' }, { at: .965, id: 'p3-end-bad' }],
+    id: 'nsgo', vh: 640, label: 'sc_nsgo', part: 3,
+    cues: [{ at: .03, who: 'nar', k: 'ns_h1' }, { at: .13, who: 'nar', k: 'ns_h2' }, { at: .25, who: 'nar', k: 'ns_h3' }, { at: .6, who: 'nar', k: 'ns_h5' }, { at: .7, who: 'nar', k: 'ns_h6' }, { at: .84, who: 'nar', k: 'ns_h4' }],
+    events: [{ at: .03, id: 'typing' }, { at: .13, id: 'steps-stone' }, { at: .25, id: 'lights-off' }, { at: .35, id: 'chat-in' }, { at: .43, id: 'chat-in' }, { at: .52, id: 'chat-in' }, { at: .59, id: 'cam-switch' }, { at: .62, id: 'riser' }, { at: .7, id: 'cam-switch' }, { at: .705, id: 'sting' }, { at: .8, id: 'p3-hush' }, { at: .84, id: 'typing' }, { at: .91, id: 'scare-third' }, { at: .97, id: 'p3-end-bad' }],
   },
 
   /* ================= HIDDEN FINALE (part 4) · THE THIRD CALL =================
